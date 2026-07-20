@@ -1,0 +1,159 @@
+---
+title: "Home Credit Deafult Risk"
+format: html
+editor: visual
+---
+
+```{r}
+# Data wrangling — fast joins/aggregation matter a lot here
+library(data.table)   # fread() is far faster than read.csv for these file sizes
+library(dplyr)         # fine for lighter transforms, more readable syntax
+library(tidyr)
+
+# EDA / visualisation
+library(ggplot2)
+library(skimr)         # quick summary stats + missingness overview per column
+library(naniar)        # visualising missing data patterns
+
+# Modelling
+library(lightgbm)      # main model — handles categoricals & NAs natively, fast on big data
+library(glmnet)         # baseline logistic regression (regularised)
+library(caret)          # or tidymodels — train/test splitting, cross-validation, metrics
+# library(tidymodels)   # alternative to caret, more modern — pick one, not both
+
+# Evaluation
+library(pROC)           # AUC-ROC calculation and curve plotting
+library(MLmetrics)
+
+# Interpretability
+library(SHAPforxgboost)  # or 'shapviz' — SHAP values, works with lightgbm too
+# library(shapviz)
+
+# Reproducibility
+library(renv)            # snapshot package versions for the repo
+```
+
+# 1. Introduction
+
+Millions of people get turned down for loans not because they're bad credit risks, but because they simply don't have a credit history for a bank to check. Home Credit specialises in lending to exactly this group, which means their risk models can't lean on the usual credit bureau data the way a typical bank's would, they have to work with alternative information: past loan behaviour, repayment patterns, and application details.
+
+This project works with the Home Credit Default Risk dataset from Kaggle, which is really seven tables glued together: an applicant's current loan application, plus their history with Home Credit and other lenders: previous applications, credit bureau records, and monthly repayment/balance data going back over time. The core task is predicting whether an applicant will default (`TARGET` in the data), but the more interesting part is getting there: most of the signal isn't sitting in the main table, it's buried in that history and has to be pulled out and aggregated properly first.
+
+The goal here isn't just to get a good AUC score (though that's the competition metric, and worth chasing given how imbalanced the classes are). It's to build something that could plausibly explain why it's flagging someone as risky, which matters a lot more in lending than in most classification problems, since a model nobody can interpret isn't one anyone would actually use to decide who gets a loan.
+
+# 2. Data Overview and Cleaning
+
+## 2.1 Data Overview
+
+We have been provided with nine csv files:
+
+## Application Test/Train
+
+- This is the main table, broken into two files for Train (with TARGET) and Test (without TARGET).
+
+- Static data for all applications. One row represents one loan in our data sample.
+
+## Bureau Balance
+
+- Monthly balances of previous credits in Credit Bureau.
+
+- This table has one row for each month of history of every previous credit reported to Credit Bureau – i.e the table has (#loans in sample \* \# of relative previous credits \* \# of months where we have some history observable for the previous credits) rows.
+
+## Bureau
+
+- All client's previous credits provided by other financial institutions that were reported to Credit Bureau (for clients who have a loan in our sample).
+
+- For every loan in our sample, there are as many rows as number of credits the client had in Credit Bureau before the application date.
+
+## Credit Card Balance
+
+- Monthly balance snapshots of previous credit cards that the applicant has with Home Credit.
+
+- This table has one row for each month of history of every previous credit in Home Credit (consumer credit and cash loans) related to loans in our sample – i.e. the table has (#loans in sample \* \# of relative previous credit cards \* \# of months where we have some history observable for the previous credit card) rows.
+
+## Home Credit Columns Description
+
+- Contains descriptions for the columns in the various data files.
+
+## Installments Payments
+
+- Repayment history for the previously disbursed credits in Home Credit related to the loans in our sample.
+
+- There is a) one row for every payment that was made plus b) one row each for missed payment.
+
+- One row is equivalent to one payment of one installment OR one installment corresponding to one payment of one previous Home Credit credit related to loans in our sample.
+
+## POS Cash Balance
+
+- Monthly balance snapshots of previous POS (point of sales) and cash loans that the applicant had with Home Credit.
+
+- This table has one row for each month of history of every previous credit in Home Credit (consumer credit and cash loans) related to loans in our sample – i.e. the table has (#loans in sample \* \# of relative previous credits \* \# of months in which we have some history observable for the previous credits) rows.
+
+## Previous Application
+
+- All previous applications for Home Credit loans of clients who have loans in our sample.
+
+- There is one row for each previous application related to loans in our data sample.
+
+## 2.2 Data Cleaning
+
+With such a large amount of data, we are ought to encounter deliberate placeholder values and structural missingness which can mess with our exploratory data analysis (EDA):
+
+```{r}
+
+```
+
+<!--- WORD COUNT ANCHOR --->
+
+```{r}
+#| label: word-count
+#| echo: false
+#| message: false
+#| warning: false
+
+count_prose_words <- function(file_path) {
+  # Read the raw lines of the file
+  lines <- readLines(file_path, warn = FALSE)
+  
+  # 1. Strip YAML Header (Lines between the first two '---')
+  yaml_bounds <- grep("^---$", lines)
+  if (length(yaml_bounds) >= 2) {
+    lines <- c(lines[1:(yaml_bounds[1]-1)], lines[(yaml_bounds[2]+1):length(lines)])
+  }
+  
+  # 2. Strip Code Chunks (Lines between pairs of '```')
+  chunk_bounds <- grep("^```", lines)
+  if (length(chunk_bounds) %% 2 == 0 && length(chunk_bounds) > 0) {
+    # Create a vector of line indices to remove
+    lines_to_remove <- integer(0)
+    for (i in seq(1, length(chunk_bounds), by = 2)) {
+      lines_to_remove <- c(lines_to_remove, chunk_bounds[i]:chunk_bounds[i+1])
+    }
+    lines <- lines[-lines_to_remove]
+  }
+  
+  # 3. Strip Markdown Headers (Lines starting with #)
+  lines <- lines[!grepl("^#+", trimws(lines))]
+  
+  # 4. Strip HTML Comments (Lines starting with <!--)
+  lines <- lines[!grepl("^<!--", trimws(lines))]
+  
+  # 5. Combine what's left into a single string
+  text_only <- paste(lines, collapse = " ")
+  
+  # 6. Remove common markdown characters that might be counted as words
+  text_only <- gsub("[*>`-]", " ", text_only)
+  
+  # 7. Count the remaining words
+  words <- unlist(strsplit(trimws(text_only), "\\s+"))
+  words <- words[words != ""]
+  
+  return(length(words))
+}
+
+# Run the function on the current file
+true_word_count <- count_prose_words(knitr::current_input())
+
+# Print the final result formatted nicely
+cat(sprintf("**Prose Word Count:** %d words", true_word_count))
+```
