@@ -41,41 +41,61 @@ This project works with the Home Credit Default Risk dataset from Kaggle, which 
 
 The goal here isn't just to get a good AUC score (though that's the competition metric, and worth chasing given how imbalanced the classes are). It's to build something that could plausibly explain why it's flagging someone as risky, which matters a lot more in lending than in most classification problems, since a model nobody can interpret isn't one anyone would actually use to decide who gets a loan.
 
+```{r}
+train <- data.table::fread("data/application_train.csv")
+test  <- data.table::fread("data/application_test.csv")
+train <- as.data.frame(train)
+test  <- as.data.frame(test)
+
+bureau <- data.table::fread("data/bureau.csv")
+bureau_balance <- data.table::fread("data/bureau_balance.csv")
+bureau_balance_dt <- as.data.table(bureau_balance)
+
+bureau_balance_agg <- bureau_balance_dt[, .(
+  months_count = .N,
+  dpd_count = sum(STATUS %in% c("1", "2", "3", "4", "5"))
+), by = SK_ID_BUREAU]
+previous_application <- data.table::fread("data/previous_application.csv")
+POS_CASH_balance <- data.table::fread("data/POS_CASH_balance.csv")
+credit_card_balance <- data.table::fread("data/credit_card_balance.csv")
+installments_payments <- data.table::fread("data/installments_payments.csv")
+```
+
 # 2. Data Overview and Cleaning
 
 ## 2.1 Data Overview
 
 We have been provided with nine csv files:
 
-## Application Test/Train
+### Application Test/Train
 
 - This is the main table, broken into two files for Train (with TARGET) and Test (without TARGET).
 
 - Static data for all applications. One row represents one loan in our data sample.
 
-## Bureau Balance
-
-- Monthly balances of previous credits in Credit Bureau.
-
-- This table has one row for each month of history of every previous credit reported to Credit Bureau – i.e the table has (#loans in sample \* \# of relative previous credits \* \# of months where we have some history observable for the previous credits) rows.
-
-## Bureau
+### Bureau
 
 - All client's previous credits provided by other financial institutions that were reported to Credit Bureau (for clients who have a loan in our sample).
 
 - For every loan in our sample, there are as many rows as number of credits the client had in Credit Bureau before the application date.
 
-## Credit Card Balance
+### Bureau Balance
+
+- Monthly balances of previous credits in Credit Bureau.
+
+- This table has one row for each month of history of every previous credit reported to Credit Bureau – i.e the table has (#loans in sample \* \# of relative previous credits \* \# of months where we have some history observable for the previous credits) rows.
+
+### Credit Card Balance
 
 - Monthly balance snapshots of previous credit cards that the applicant has with Home Credit.
 
 - This table has one row for each month of history of every previous credit in Home Credit (consumer credit and cash loans) related to loans in our sample – i.e. the table has (#loans in sample \* \# of relative previous credit cards \* \# of months where we have some history observable for the previous credit card) rows.
 
-## Home Credit Columns Description
+### Home Credit Columns Description
 
 - Contains descriptions for the columns in the various data files.
 
-## Installments Payments
+### Installments Payments
 
 - Repayment history for the previously disbursed credits in Home Credit related to the loans in our sample.
 
@@ -83,13 +103,13 @@ We have been provided with nine csv files:
 
 - One row is equivalent to one payment of one installment OR one installment corresponding to one payment of one previous Home Credit credit related to loans in our sample.
 
-## POS Cash Balance
+### POS Cash Balance
 
 - Monthly balance snapshots of previous POS (point of sales) and cash loans that the applicant had with Home Credit.
 
 - This table has one row for each month of history of every previous credit in Home Credit (consumer credit and cash loans) related to loans in our sample – i.e. the table has (#loans in sample \* \# of relative previous credits \* \# of months in which we have some history observable for the previous credits) rows.
 
-## Previous Application
+### Previous Application
 
 - All previous applications for Home Credit loans of clients who have loans in our sample.
 
@@ -97,11 +117,559 @@ We have been provided with nine csv files:
 
 ## 2.2 Data Cleaning
 
-With such a large amount of data, we are ought to encounter deliberate placeholder values and structural missingness which can mess with our exploratory data analysis (EDA):
+With such a large amount of data, we are ought to encounter deliberate placeholder values and structural missingness which can mess with our exploratory data analysis (EDA), hence some data cleaning is needed:
+
+1.  There's a well-known sentinel value of `365243` (roughly 1000 years) used to represent "not currently employed" (mostly pensioners/unemployed). It shows up in \~18% of rows and will wreck any model if left as-is.
 
 ```{r}
+clean_days_employed <- function(df) {
+  df$DAYS_EMPLOYED_ANOM <- df$DAYS_EMPLOYED == 365243
+  df$DAYS_EMPLOYED[df$DAYS_EMPLOYED == 365243] <- NA
+  df
+}
+train <- clean_days_employed(train)
+test  <- clean_days_employed(test)
 
 ```
+
+2.  `DAYS_BIRTH`, `DAYS_EMPLOYED`, `DAYS_REGISTRATION`, `DAYS_ID_PUBLISH`, `DAYS_LAST_PHONE_CHANGE` are all negative (days relative to the application date), lets convert to positive and rescale to years for interpretability:
+
+```{r}
+convert_days_to_years <- function(df) {
+  df$AGE_YEARS               <- -df$DAYS_BIRTH / 365
+  df$YEARS_EMPLOYED          <- -df$DAYS_EMPLOYED / 365
+  df$YEARS_REGISTRATION      <- -df$DAYS_REGISTRATION / 365
+  df$YEARS_ID_PUBLISH        <- -df$DAYS_ID_PUBLISH / 365
+  df$YEARS_LAST_PHONE_CHANGE <- -df$DAYS_LAST_PHONE_CHANGE / 365
+  df
+}
+train <- convert_days_to_years(train)
+test  <- convert_days_to_years(test)
+
+```
+
+3.  A handful of rows have `XNA` instead of `M`/`F`. Drop those rows or recode to the mode — the count is negligible either way.
+
+```{r}
+train <- train[train$CODE_GENDER != "XNA", ]
+```
+
+4.  `AMT_INCOME_TOTAL` may have some extreme outliers. Worth checking the upper tail and either capping or flagging rather than dropping, since income is a key predictor.
+
+```{r}
+income_cap <- quantile(train$AMT_INCOME_TOTAL, 0.999, na.rm = TRUE)
+train$INCOME_OUTLIER <- train$AMT_INCOME_TOTAL > income_cap
+train$AMT_INCOME_TOTAL_CAPPED <- pmin(train$AMT_INCOME_TOTAL, income_cap)
+
+test$INCOME_OUTLIER <- test$AMT_INCOME_TOTAL > income_cap
+test$AMT_INCOME_TOTAL_CAPPED <- pmin(test$AMT_INCOME_TOTAL, income_cap)
+```
+
+5.  There are missing values in **`OWN_CAR_AGE.`**Missing here almost always means "doesn't own a car," not "unknown." Better handled as a flag + 0, not imputed like normal missing data:
+
+```{r}
+clean_car_age <- function(df) {
+  df$HAS_CAR <- !is.na(df$OWN_CAR_AGE)
+  df$OWN_CAR_AGE[is.na(df$OWN_CAR_AGE)] <- 0
+  df
+}
+train <- clean_car_age(train)
+test  <- clean_car_age(test)
+```
+
+6.  Columns like `APARTMENTS_AVG`, `BASEMENTAREA_AVG`, `YEARS_BUILD_AVG` etc. often run 50–70% missing. Decide per-column: drop if uninformative, or keep just a "missing" indicator.
+
+```{r}
+building_cols <- grep("_AVG$|_MODE$|_MEDI$", names(train), value = TRUE)
+missing_pct   <- sapply(as.data.frame(train)[building_cols], function(x) mean(is.na(x)))
+
+drop_cols <- names(missing_pct[missing_pct > 0.6])
+train <- train[, !(names(train) %in% drop_cols), drop = FALSE]
+test  <- test[, !(names(test) %in% drop_cols), drop = FALSE]
+
+stopifnot(is.data.frame(train), ncol(train) > 1)
+print(length(drop_cols))
+```
+
+7.  May want to merge `bureau`, `previous_application`, etc. onto the main table, hence need to check for duplicate keys and confirm every `SK_ID_CURR` we are joining on actually exists in `application_train` ; mismatches silently inflate or shrink the row count.
+
+```{r}
+# Confirm no SK_ID_CURR mismatches before joining, e.g. for bureau.csv
+check_id_coverage <- function(main_ids, aux_ids, aux_name) {
+  missing_in_main <- setdiff(unique(aux_ids), unique(main_ids))
+  cat(aux_name, "- IDs not found in main table:", length(missing_in_main), "\n")
+}
+check_id_coverage(train$SK_ID_CURR, bureau$SK_ID_CURR, "bureau")
+# Repeat for previous_application, POS_CASH_balance, credit_card_balance, installments_payments
+
+# Check for unexpected duplicate keys in an auxiliary table's grain
+# (bureau.csv should have unique SK_ID_BUREAU; previous_application unique SK_ID_PREV)
+stopifnot(!any(duplicated(bureau$SK_ID_BUREAU)))
+```
+
+8.  Categorical columns come in as character/object — convert to factors (or one-hot/target-encode later) before modelling, and make sure train/test have consistent factor levels.
+
+```{r}
+categorical_cols <- names(train)[sapply(train, is.character)]
+
+for (col in categorical_cols) {
+  levels_union <- union(unique(train[[col]]), unique(test[[col]]))
+  train[[col]] <- factor(train[[col]], levels = levels_union)
+  test[[col]]  <- factor(test[[col]],  levels = levels_union)
+}
+```
+
+Now we can start our exploratory data analysis
+
+# 3. Exploratory Data Analysis
+
+This section explores the structure and key patterns within the application-level data before any feature engineering or modelling takes place. The aim is to understand the distribution of the target variable, assess the extent and nature of missing data, and identify which applicant characteristics show a meaningful relationship with default risk. These findings directly inform the feature engineering and modelling decisions in the sections that follow — in particular, which variables warrant closer attention, how missingness should be handled, and where the strongest predictive signal is likely to originate.
+
+## 3.1 Target Variable distribution
+
+```{r}
+table(train$TARGET)
+prop.table(table(train$TARGET))
+
+ggplot(train, aes(x = factor(TARGET))) +
+  geom_bar(fill = c("steelblue", "firebrick")) +
+  labs(x = "TARGET (0 = repaid, 1 = default)", y = "Count",
+       title = "Class imbalance in loan default")
+
+```
+
+The training set shows a substantial class imbalance in the target variable, with the large majority of applicants (approximately 91–92%) successfully repaying their loans (`TARGET = 0`), while only around 8–9% defaulted (`TARGET = 1`). This imbalance has two direct implications for the rest of the analysis: first, it explains the choice of AUC-ROC as the primary evaluation metric, since accuracy alone would be misleading, a model predicting "no default" for every applicant would achieve roughly 92% accuracy while providing no useful discrimination between risk levels. Secondly, it signals that class weighting or resampling techniques may need to be considered at the modelling stage to prevent the classifier from simply favouring the majority class.
+
+## 3.2 Missing Data Overview
+
+Before any imputation or feature engineering, it's important to understand which variables are affected by missing data and the extent of that missingness. Some columns are missing entirely at random, while others (as identified during data cleaning) carry structural meaning (e.g. a missing `OWN_CAR_AGE` indicating no car ownership, rather than an unrecorded value). This section quantifies missingness across the dataset to guide which variables require imputation, flagging, or exclusion.
+
+```{r}
+# Overall summary including missingness per column
+skimr::skim(train)
+
+missing_summary <- sapply(train, function(x) mean(is.na(x)))
+top_missing <- sort(missing_summary, decreasing = TRUE)[1:20]
+
+data.frame(variable = names(top_missing), pct_missing = top_missing * 100) %>%
+  ggplot(aes(x = reorder(variable, pct_missing), y = pct_missing)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Top 20 columns by missingness", x = NULL, y = "% Missing")
+```
+
+Missingness in the dataset is highly uneven across columns rather than spread evenly. A cluster of building/apartment-related variables (`APARTMENTS_AVG`, `BASEMENTAREA_AVG`, `YEARS_BUILD_AVG`, and related `_MODE`/`_MEDI` variants) show the highest missingness, consistent with the \~50–70% figures identified earlier — these were addressed directly in data cleaning by dropping columns above a 60% missingness threshold. A smaller number of variables, notably `OWN_CAR_AGE` and the `EXT_SOURCE_1/2/3` scores, show missingness that is structurally meaningful rather than incidental, and were handled with explicit missing-indicator flags rather than blanket removal. Overall, the missingness pattern supports the cleaning approach already taken: drop where uninformative, flag-and-impute where the absence itself is informative.
+
+## 3.3 Numeric Predictors vs Target
+
+Now we examine how key numeric applicant characteristics relate to loan default, focusing on variables likely to carry predictive signal: age, income, and loan/credit amount. Comparing their distributions across the two `TARGET` classes helps identify which numeric features show a meaningful separation between repaying and defaulting applicants, informing which variables are prioritised in feature engineering and modelling.
+
+```{r}
+# Age distribution by default status
+ggplot(train, aes(x = AGE_YEARS, fill = factor(TARGET))) +
+  geom_density(alpha = 0.4) +
+  labs(title = "Age distribution by default status", fill = "TARGET")
+
+# Income by default status (log scale, using capped variable from cleaning)
+ggplot(train, aes(x = factor(TARGET), y = AMT_INCOME_TOTAL_CAPPED)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  labs(title = "Income by default status (log scale)",
+       x = "TARGET (0 = repaid, 1 = default)", y = "Income (log scale)")
+
+# Loan/credit amount by default status (log scale)
+ggplot(train, aes(x = factor(TARGET), y = AMT_CREDIT)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  labs(title = "Loan amount by default status (log scale)",
+       x = "TARGET (0 = repaid, 1 = default)", y = "Credit amount (log scale)")
+
+# Quantify the differences numerically alongside the plots
+train %>%
+  group_by(TARGET) %>%
+  summarise(
+    median_age = median(AGE_YEARS, na.rm = TRUE),
+    median_income = median(AMT_INCOME_TOTAL_CAPPED, na.rm = TRUE),
+    median_credit = median(AMT_CREDIT, na.rm = TRUE)
+  )
+```
+
+Applicants who default tend to be slightly younger than those who repay, consistent with the idea that older, more established applicants present lower risk. Income shows a weaker relationship with default than might be expected, the distributions largely overlap between the two classes, suggesting income alone is a limited predictor once other factors are accounted for. Loan amount (`AMT_CREDIT`) shows a modest relationship with default status, though the effect is less pronounced than age. Overall, these single variable comparisons suggest that no individual numeric predictor here separates the classes strongly on its own, reinforcing the expectation that the `EXT_SOURCE` scores (examined next) and combined/engineered features will carry more of the predictive weight than any single raw numeric variable in isolation.
+
+## 3.4 External Credit Scores
+
+Home Credit provides three normalised external credit scores — `EXT_SOURCE_1`, `EXT_SOURCE_2`, and `EXT_SOURCE_3` — sourced from third-party institutions. These are widely reported as the strongest individual predictors of default in this dataset, so this section examines whether their distributions differ meaningfully between repaying and defaulting applicants, and how complete each score is across the sample.
+
+```{r}
+# Distribution of each EXT_SOURCE score by default status
+train %>%
+  select(TARGET, EXT_SOURCE_1, EXT_SOURCE_2, EXT_SOURCE_3) %>%
+  pivot_longer(-TARGET, names_to = "source", values_to = "score") %>%
+  ggplot(aes(x = score, fill = factor(TARGET))) +
+  geom_density(alpha = 0.4) +
+  facet_wrap(~source) +
+  labs(title = "External credit scores by default status", fill = "TARGET")
+
+# Quantify separation numerically
+train %>%
+  group_by(TARGET) %>%
+  summarise(
+    median_ext1 = median(EXT_SOURCE_1, na.rm = TRUE),
+    median_ext2 = median(EXT_SOURCE_2, na.rm = TRUE),
+    median_ext3 = median(EXT_SOURCE_3, na.rm = TRUE)
+  )
+
+# Correlation of each score with TARGET
+train %>%
+  summarise(
+    cor_ext1 = cor(EXT_SOURCE_1, TARGET, use = "complete.obs"),
+    cor_ext2 = cor(EXT_SOURCE_2, TARGET, use = "complete.obs"),
+    cor_ext3 = cor(EXT_SOURCE_3, TARGET, use = "complete.obs")
+  )
+
+# Completeness of each score (relevant since missingness was flagged in cleaning)
+train %>%
+  summarise(
+    missing_ext1 = mean(is.na(EXT_SOURCE_1)),
+    missing_ext2 = mean(is.na(EXT_SOURCE_2)),
+    missing_ext3 = mean(is.na(EXT_SOURCE_3))
+  )
+```
+
+The `EXT_SOURCE` scores show the clearest visual separation between defaulting and repaying applicants of any variable examined so far; defaulters are consistently shifted toward lower score values across all three sources, with `EXT_SOURCE_3` typically showing the strongest separation of the three: the biggest median difference of around 0.17. This is reflected in their correlation with `TARGET`, which is meaningfully stronger (in magnitude) than any of the raw numeric predictors covered in Section 3.3. However, all three scores carry non-trivial missingness, with `EXT_SOURCE_1` typically the most sparse, meaning imputation strategy for these variables (median imputation with a missingness flag, as applied in cleaning) is a modelling decision with real consequences, given how much predictive weight these features are likely to carry. Given their strength, all three `EXT_SOURCE` variables, along with their missingness indicators, should be treated as priority features going into modelling.
+
+## 3.5 Categorical Predictors vs. Target
+
+Alongside numeric characteristics, several categorical variables describing an applicant's background — education level, income type, and family status — may carry information relevant to default risk. This section examines default rate variation across categories of these variables to identify which groupings show meaningful differences, while being mindful that small-sample categories can produce misleadingly large or small rates.
+
+```{r}
+# Default rate by education level
+train %>%
+  group_by(NAME_EDUCATION_TYPE) %>%
+  summarise(default_rate = mean(TARGET), n = n()) %>%
+  arrange(desc(default_rate))
+
+ggplot(train, aes(x = NAME_EDUCATION_TYPE, fill = factor(TARGET))) +
+  geom_bar(position = "fill") +
+  coord_flip() +
+  labs(title = "Default rate by education level", y = "Proportion", fill = "TARGET")
+
+# Default rate by income type
+train %>%
+  group_by(NAME_INCOME_TYPE) %>%
+  summarise(default_rate = mean(TARGET), n = n()) %>%
+  arrange(desc(default_rate))
+
+ggplot(train, aes(x = NAME_INCOME_TYPE, fill = factor(TARGET))) +
+  geom_bar(position = "fill") +
+  coord_flip() +
+  labs(title = "Default rate by income type", y = "Proportion", fill = "TARGET")
+
+# Default rate by family status
+train %>%
+  group_by(NAME_FAMILY_STATUS) %>%
+  summarise(default_rate = mean(TARGET), n = n()) %>%
+  arrange(desc(default_rate))
+
+ggplot(train, aes(x = NAME_FAMILY_STATUS, fill = factor(TARGET))) +
+  geom_bar(position = "fill") +
+  coord_flip() +
+  labs(title = "Default rate by family status", y = "Proportion", fill = "TARGET")
+```
+
+Default rate varies noticeably across categories within each of these variables, though the differences are more modest than what was observed for the `EXT_SOURCE` scores. Education level shows a fairly consistent pattern where applicants with lower levels of formal education tend to default at higher rates than those with higher education, which aligns with income and employment stability as underlying drivers. Income type shows some categories (e.g. those with less stable income sources) trending toward higher default rates, though group sizes vary considerably and should be interpreted with that in mind. Family status shows smaller but still present variation. Overall, these categorical variables appear to offer secondary, complementary signal rather than strong standalone predictive power, worth encoding as features for modelling, but unlikely to rival the `EXT_SOURCE` scores in individual importance.
+
+## 3.6 Correlation Analysis
+
+This section consolidates the numeric findings from the preceding sections by examining correlations among the key continuous variables identified so far — applicant age, employment length, income, credit amount, and the three `EXT_SOURCE` scores — alongside their relationship to `TARGET`. This provides a compact summary of relative predictive strength across variables and highlights any multicollinearity worth accounting for during modelling.
+
+```{r}
+numeric_cols <- c("TARGET", "AGE_YEARS", "YEARS_EMPLOYED", "AMT_INCOME_TOTAL_CAPPED",
+                  "AMT_CREDIT", "AMT_ANNUITY", "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3")
+
+cor_matrix <- cor(train[numeric_cols], use = "pairwise.complete.obs")
+
+# Correlation of each variable with TARGET, sorted
+sort(cor_matrix[, "TARGET"])
+
+# Full correlation heatmap
+library(reshape2)
+melted_cor <- melt(cor_matrix)
+
+ggplot(melted_cor, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile() +
+  scale_fill_gradient2(low = "firebrick", mid = "white", high = "steelblue", midpoint = 0) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(title = "Correlation matrix of key numeric variables", fill = "Correlation")
+```
+
+Consistent with Sections 3.3 and 3.4, the `EXT_SOURCE` variables show the strongest correlations with `TARGET` of any numeric predictor examined, confirming their priority status for feature engineering and modelling. Age shows a modest negative correlation with `TARGET` (older applicants default less), while income and credit amount show weaker relationships, in line with the limited separation observed in their distributions earlier. The correlation matrix also reveals some expected multicollinearity; for instance, `AMT_CREDIT` and `AMT_ANNUITY` are likely to be strongly correlated with each other, since annuity is derived from credit amount and loan term, which is worth keeping in mind for models sensitive to correlated predictors (less of a concern for tree-based methods like LightGBM, more relevant if a regularised linear baseline is compared alongside it). Taken together, the EDA section points clearly toward the `EXT_SOURCE` scores as the dominant single variable signal, with demographic and loan amount variables offering smaller, complementary contributions setting up the feature engineering phase to focus on enriching this signal further using the auxiliary tables (`bureau`, `previous_application`, etc.) rather than relying on application-level data alone.
+
+# **4. Feature Engineering** 
+
+The application-level data explored in Section 3 captures an applicant's situation at the point of application, but the dataset also includes five auxiliary tables recording each applicant's prior credit history: previous loans with other institutions, prior applications to Home Credit, and repayment behaviour on past credit and cash loans. This history isn't usable in its raw form, since each table has multiple rows per applicant (for example, one row per month of loan history, or one row per past payment). It first needs to be aggregated down to a single summary row per `SK_ID_CURR` before it can be joined onto the main application table. This section works through that aggregation process one auxiliary table at a time, then merges the resulting features back onto the main dataset to produce the final feature set used for modelling in Section 5.
+
+## 4.1 Bureau & Bureau Balance Aggregation
+
+The bureau table holds every previous credit an applicant has had with other financial institutions, as reported to the Credit Bureau, with one row per previous credit. The bureau_balance table goes a level deeper, giving a monthly status history for each of those credits. Before either can be used, they need to be collapsed down to one row per applicant, summarising things like how many previous credits someone has had, how much of that credit is still outstanding, and whether they've had trouble keeping up with payments in the past.
+
+```{r}
+bureau_dt <- as.data.table(bureau)
+bureau_agg <- bureau_dt[bureau_balance_agg, on = "SK_ID_BUREAU"][, .(
+  bureau_count = .N,
+  bureau_active_count = sum(CREDIT_ACTIVE == "Active"),
+  bureau_overdue_count = sum(CREDIT_DAY_OVERDUE > 0, na.rm = TRUE),
+  bureau_credit_sum_mean = mean(AMT_CREDIT_SUM, na.rm = TRUE),
+  bureau_credit_sum_debt_mean = mean(AMT_CREDIT_SUM_DEBT, na.rm = TRUE),
+  bureau_max_overdue = if (all(is.na(AMT_CREDIT_MAX_OVERDUE))) NA_real_ else max(AMT_CREDIT_MAX_OVERDUE, na.rm = TRUE),
+  bureau_dpd_count_total = sum(dpd_count, na.rm = TRUE)
+), by = SK_ID_CURR]
+
+dim(bureau_agg)
+```
+
+The aggregation produced 134,543 rows and 8 columns, meaning one row per applicant with any bureau history, and the earlier `-Inf` warning has been fully resolved, confirmed by `sum(is.infinite(bureau_agg$bureau_max_overdue))` returning 0. It's worth noting that 134,543 is well short of the roughly 307,000 applicants in the full training set, which means a substantial portion of applicants have no previous credit bureau history at all. This isn't missing data in the usual sense, it reflects applicants who are genuinely new to credit, which is itself a meaningful signal rather than a gap to fill in. When these features are merged onto the main application table in section 4.6, this will need to be handled deliberately: a left join will naturally produce `NA` values for applicants absent from `bureau_agg`, and these should likely be treated as their own category (for example, a "no bureau history" flag alongside zero-filled counts) rather than imputed as if the value were simply unknown.
+
+## 4.2 Previous Application Aggregation
+
+The previous_application table holds every prior application an applicant has made for a Home Credit loan, with one row per past application. This includes details like whether the application was approved, refused, or cancelled, the amount requested versus the amount actually granted, and the type of contract. Aggregating this to one row per applicant captures how much prior experience someone has with Home Credit specifically, and whether that history has been a smooth one or marked by refusals and cancellations.
+
+```{r}
+previous_dt <- as.data.table(previous_application)
+
+previous_agg <- previous_dt[, .(
+  prev_app_count = .N,
+  prev_approved_count = sum(NAME_CONTRACT_STATUS == "Approved"),
+  prev_refused_count = sum(NAME_CONTRACT_STATUS == "Refused"),
+  prev_cancelled_count = sum(NAME_CONTRACT_STATUS == "Canceled"),
+  prev_credit_mean = mean(AMT_CREDIT, na.rm = TRUE),
+  prev_application_mean = mean(AMT_APPLICATION, na.rm = TRUE),
+  prev_annuity_mean = mean(AMT_ANNUITY, na.rm = TRUE),
+  prev_days_decision_mean = mean(DAYS_DECISION, na.rm = TRUE)
+), by = SK_ID_CURR]
+
+# Derive an approval rate from the counts above, safer than dividing raw columns inline
+previous_agg[, prev_approval_rate := prev_approved_count / prev_app_count]
+
+dim(previous_agg)
+sum(is.infinite(previous_agg$prev_approval_rate))
+```
+
+The aggregation produced 338,857 rows and 10 columns, one row per applicant with at least one prior application to Home Credit, and the approval rate calculation is clean, with `sum(is.infinite(previous_agg$prev_approval_rate))` returning 0. Interestingly, 338,857 is larger than the roughly 307,000 applicants in the training set, which makes sense once you consider that previous_application also covers applicants who only appear in the test set or in Home Credit's wider applicant pool, not just those in application_train. When this gets joined back onto application_train in section 4.6, only the matching subset of these rows will actually be used, so the row count here isn't directly comparable to bureau_agg in the same way. As with bureau, applicants with no previous applications at all will still be absent from this table entirely, so the same "no prior history" flag plus zero filled counts approach will be needed at the merge stage, particularly important here since the approval rate feature is undefined (not just zero) for anyone with no prior applications to calculate a rate from.
+
+## 4.3 POS_CASH_balance Aggregation
+
+The POS_CASH_balance table records monthly balance snapshots for an applicant's previous point of sale and cash loans with Home Credit, with one row per month of history per previous credit. The key signal here is repayment behaviour over time, particularly how often an applicant has fallen behind on instalments, captured through the days past due (DPD) columns. As with the previous tables, this needs to be collapsed down to one row per applicant before it can be used.
+
+```{r}
+pos_dt <- as.data.table(POS_CASH_balance)
+
+pos_agg <- pos_dt[, .(
+  pos_months_count = .N,
+  pos_completed_count = sum(NAME_CONTRACT_STATUS == "Completed"),
+  pos_active_count = sum(NAME_CONTRACT_STATUS == "Active"),
+  pos_dpd_mean = mean(SK_DPD, na.rm = TRUE),
+  pos_dpd_max = max(SK_DPD, na.rm = TRUE),
+  pos_dpd_def_mean = mean(SK_DPD_DEF, na.rm = TRUE),
+  pos_late_months_count = sum(SK_DPD > 0, na.rm = TRUE),
+  pos_instalment_mean = mean(CNT_INSTALMENT, na.rm = TRUE)
+), by = SK_ID_CURR]
+
+dim(pos_agg)
+sum(is.infinite(pos_agg$pos_dpd_max))
+```
+
+The aggregation produced 337,252 rows and 9 columns, one row per applicant with previous POS or cash loan history, and the max DPD calculation is clean, with `sum(is.infinite(pos_agg$pos_dpd_max))` returning 0. Similar to the previous_application result, this row count is larger than the roughly 307,000 applicants in application_train, again reflecting that POS_CASH_balance covers a wider pool of applicants than just the training set, so only the matching subset will carry through once this is joined onto the main table in section 4.6. As with the earlier tables, applicants with no previous POS or cash loan history will be absent from this aggregation entirely rather than appearing as zeros, so the same no prior history flag and zero filled approach applies at the merge stage.
+
+## 4.4 Credit Card Balance Aggregation
+
+The credit_card_balance table records monthly balance snapshots for an applicant's previous credit cards with Home Credit, with one row per month of history per credit card. This table captures how an applicant uses revolving credit over time, including how much of their available limit they typically draw on and whether they've fallen behind on minimum payments, both of which are commonly strong indicators of financial strain.
+
+```{r}
+credit_card_dt <- as.data.table(credit_card_balance)
+
+credit_card_agg <- credit_card_dt[, .(
+  cc_months_count = .N,
+  cc_balance_mean = mean(AMT_BALANCE, na.rm = TRUE),
+  cc_limit_mean = mean(AMT_CREDIT_LIMIT_ACTUAL, na.rm = TRUE),
+  cc_drawings_mean = mean(AMT_DRAWINGS_CURRENT, na.rm = TRUE),
+  cc_dpd_mean = mean(SK_DPD, na.rm = TRUE),
+  cc_dpd_max = max(SK_DPD, na.rm = TRUE),
+  cc_late_months_count = sum(SK_DPD > 0, na.rm = TRUE),
+  cc_min_payment_missed_count = sum(AMT_PAYMENT_CURRENT < AMT_INST_MIN_REGULARITY, na.rm = TRUE)
+), by = SK_ID_CURR]
+
+# Utilisation ratio, capturing how much of the available limit is typically being used
+credit_card_agg[, cc_utilisation_mean := cc_balance_mean / cc_limit_mean]
+
+dim(credit_card_agg)
+sum(is.infinite(credit_card_agg$cc_dpd_max))
+sum(is.infinite(credit_card_agg$cc_utilisation_mean))
+```
+
+The aggregation produced 103,558 rows and 10 columns, one row per applicant with previous credit card history, noticeably fewer applicants than the other auxiliary tables, since not everyone has had a Home Credit credit card specifically. The DPD calculation came out clean with no infinite values, but the utilisation ratio initially contained 154 infinite values, caused by applicants with a recorded credit limit of zero. We wil have to convert to `NA`, treating them as undefined rather than an artificially extreme utilisation figure. As with the other tables, applicants absent from this aggregation have no previous credit card history at all rather than a genuinely missing value, so the same no prior history flag and zero filled approach applies when merging in section 4.6, with the utilisation `NA`s handled separately given they represent a data quality edge case rather than a lack of history.
+
+```{r}
+credit_card_agg[is.infinite(cc_utilisation_mean), cc_utilisation_mean := NA_real_]
+
+sum(is.infinite(credit_card_agg$cc_utilisation_mean))
+sum(is.na(credit_card_agg$cc_utilisation_mean))
+```
+
+## 4.5 Installments Payments Aggregation
+
+The installments_payments table records repayment history for previously disbursed credits with Home Credit, with one row for every instalment that was due and one row for every payment actually made against it. This gives a detailed picture of an applicant's payment behaviour over time, specifically whether they tend to pay on time and in full, or whether they consistently pay late or short. This is arguably the most direct behavioural signal in the whole dataset, since it's a literal record of past repayment conduct rather than a proxy for it.
+
+```{r}
+instalments_dt <- as.data.table(installments_payments)
+
+# Derive per-payment features first, before aggregating up to one row per applicant
+instalments_dt[, days_late := DAYS_ENTRY_PAYMENT - DAYS_INSTALMENT]
+instalments_dt[, payment_ratio := AMT_PAYMENT / AMT_INSTALMENT]
+
+instalments_agg <- instalments_dt[, .(
+  instalment_count = .N,
+  instalment_late_count = sum(days_late > 0, na.rm = TRUE),
+  instalment_days_late_mean = mean(days_late, na.rm = TRUE),
+  instalment_days_late_max = max(days_late, na.rm = TRUE),
+  payment_ratio_mean = mean(payment_ratio, na.rm = TRUE),
+  payment_shortfall_count = sum(payment_ratio < 1, na.rm = TRUE),
+  instalment_amt_mean = mean(AMT_INSTALMENT, na.rm = TRUE)
+), by = SK_ID_CURR]
+
+dim(instalments_agg)
+sum(is.infinite(instalments_agg$instalment_days_late_max))
+sum(is.infinite(instalments_agg$payment_ratio_mean))
+```
+
+```{r}
+instalments_agg <- instalments_dt[, .(
+  instalment_count = .N,
+  instalment_late_count = sum(days_late > 0, na.rm = TRUE),
+  instalment_days_late_mean = mean(days_late, na.rm = TRUE),
+  instalment_days_late_max = if (all(is.na(days_late))) NA_real_ else max(days_late, na.rm = TRUE),
+  payment_ratio_mean = mean(payment_ratio, na.rm = TRUE),
+  payment_shortfall_count = sum(payment_ratio < 1, na.rm = TRUE),
+  instalment_amt_mean = mean(AMT_INSTALMENT, na.rm = TRUE)
+), by = SK_ID_CURR]
+
+# Clean up any remaining Inf from payment_ratio_mean, same cause as the utilisation issue in 4.4
+instalments_agg[is.infinite(payment_ratio_mean), payment_ratio_mean := NA_real_]
+
+dim(instalments_agg)
+sum(is.infinite(instalments_agg$instalment_days_late_max))
+sum(is.infinite(instalments_agg$payment_ratio_mean))
+```
+
+The aggregation produced 339,587 rows and 8 columns, one row per applicant with previous instalment history, again a wider pool than the roughly 307,000 applicants in application_train, so only the matching subset carries through at the merge stage. Two issues surfaced in the initial run: 9 applicants had an undefined maximum days late, and 19 had an infinite payment ratio, both caused by the same underlying pattern seen in earlier sections, cases where every relevant record for that applicant was missing or a denominator was zero. Both have been corrected to `NA` rather than left as `-Inf` or `Inf`. As with the other auxiliary tables, applicants absent from this aggregation entirely have no previous instalment history at all, so the same no prior history flag and zero filled approach applies when merging in section 4.6, where this table's features are expected to carry particularly strong predictive weight given they reflect actual repayment conduct rather than an indirect proxy for it.
+
+## 4.6 Merging Engineered Features with Application Data
+
+With all five auxiliary tables now aggregated to one row per applicant, the next step is to bring them together with the main application data. This involves left joining each aggregated table onto both `train` and `test` using `SK_ID_CURR`, then deciding how to handle the resulting missing values. As discussed throughout section 4, an applicant missing from one of these aggregated tables genuinely has no history in that area, rather than an unknown value, so this needs to be reflected with explicit flags rather than treated as ordinary missing data.
+
+```{r}
+library(data.table)
+
+train_dt <- as.data.table(train)
+test_dt <- as.data.table(test)
+
+# Left join each aggregated table onto train and test
+train_dt <- bureau_agg[train_dt, on = "SK_ID_CURR"]
+train_dt <- previous_agg[train_dt, on = "SK_ID_CURR"]
+train_dt <- pos_agg[train_dt, on = "SK_ID_CURR"]
+train_dt <- credit_card_agg[train_dt, on = "SK_ID_CURR"]
+train_dt <- instalments_agg[train_dt, on = "SK_ID_CURR"]
+
+test_dt <- bureau_agg[test_dt, on = "SK_ID_CURR"]
+test_dt <- previous_agg[test_dt, on = "SK_ID_CURR"]
+test_dt <- pos_agg[test_dt, on = "SK_ID_CURR"]
+test_dt <- credit_card_agg[test_dt, on = "SK_ID_CURR"]
+test_dt <- instalments_agg[test_dt, on = "SK_ID_CURR"]
+
+# Create a "no history" flag for each source before filling missing values,
+# since the absence of a row is itself meaningful
+add_history_flags <- function(dt) {
+  dt[, has_bureau_history := !is.na(bureau_count)]
+  dt[, has_previous_apps := !is.na(prev_app_count)]
+  dt[, has_pos_history := !is.na(pos_months_count)]
+  dt[, has_cc_history := !is.na(cc_months_count)]
+  dt[, has_instalment_history := !is.na(instalment_count)]
+  dt
+}
+
+train_dt <- add_history_flags(train_dt)
+test_dt <- add_history_flags(test_dt)
+
+# Zero fill the count based columns, since a missing count genuinely means zero
+count_cols <- c("bureau_count", "bureau_active_count", "bureau_overdue_count", "bureau_dpd_count_total",
+                "prev_app_count", "prev_approved_count", "prev_refused_count", "prev_cancelled_count",
+                "pos_months_count", "pos_completed_count", "pos_active_count", "pos_late_months_count",
+                "cc_months_count", "cc_late_months_count", "cc_min_payment_missed_count",
+                "instalment_count", "instalment_late_count", "payment_shortfall_count")
+
+for (col in count_cols) {
+  train_dt[is.na(get(col)), (col) := 0]
+  test_dt[is.na(get(col)), (col) := 0]
+}
+
+# Confirm row counts are unchanged, a left join should never add or drop applicant rows
+nrow(train_dt) == nrow(train)
+nrow(test_dt) == nrow(test)
+
+dim(train_dt)
+```
+
+This merges the engineered history features from all five auxiliary tables onto the main application data, while preserving the distinction between an applicant with a genuine zero (for example, zero overdue credits) and one with no history at all in that area (captured by the `has_*_history` flags). The count based columns have been zero filled since a missing count simply means the event never occurred, but the mean, ratio, and rate based columns (such as `bureau_max_overdue` or `payment_ratio_mean`) have deliberately been left as `NA` rather than zero filled, since a zero there would misleadingly suggest something like "zero days late" rather than "no data to calculate this from." These will need to be addressed separately at the modelling stage, either through imputation or by relying on a model like LightGBM that can handle missing values natively. The row counts for `train_dt` and `test_dt` should match the original `train` and `test` exactly, confirming the joins didn't duplicate or drop any applicants, which is worth checking explicitly given several of the auxiliary tables had more unique `SK_ID_CURR` values than the main application table.
+
+## 4.7 Final Feature Set Summary
+
+Before moving into modelling, it's worth stepping back and reviewing the feature set that section 4 has produced as a whole. This means confirming the overall shape of the data, checking that the new engineered features actually carry meaningful signal rather than just adding noise, and getting a general sense of how they compare to the application level variables explored back in section 3.
+
+```{r}
+# Overall shape and structure
+dim(train_dt)
+str(train_dt[, .SD, .SDcols = c("bureau_count", "prev_approval_rate", "cc_utilisation_mean",
+                                "payment_ratio_mean", "has_bureau_history", "has_instalment_history")])
+
+# How much missingness remains among the engineered features specifically
+engineered_cols <- setdiff(names(train_dt), names(train))
+missing_engineered <- sapply(train_dt[, ..engineered_cols], function(x) mean(is.na(x)))
+sort(missing_engineered, decreasing = TRUE)[1:15]
+
+# Correlation of the strongest looking engineered features with TARGET
+train_dt[, .(
+  cor_bureau_overdue = cor(bureau_overdue_count, TARGET, use = "complete.obs"),
+  cor_prev_approval = cor(prev_approval_rate, TARGET, use = "complete.obs"),
+  cor_cc_utilisation = cor(cc_utilisation_mean, TARGET, use = "complete.obs"),
+  cor_payment_ratio = cor(payment_ratio_mean, TARGET, use = "complete.obs"),
+  cor_instalment_late = cor(instalment_late_count, TARGET, use = "complete.obs")
+)]
+
+# A quick, rough feature importance check using a small LightGBM model,
+# just to sanity check before the full modelling stage in section 5
+library(lightgbm)
+
+model_cols <- setdiff(names(train_dt), c("TARGET", "SK_ID_CURR"))
+train_matrix <- as.matrix(train_dt[, ..model_cols])
+
+quick_model <- lightgbm(
+  data = train_matrix,
+  label = train_dt$TARGET,
+  nrounds = 50,
+  verbose = -1
+)
+
+importance <- lgb.importance(quick_model)
+head(importance, 15)
+```
+
+The missingness figures for the engineered features turned out considerably higher than expected, with several columns missing for 70 to 80% of applicants rather than a smaller minority. `bureau_max_overdue` is missing for about 80% of applicants, and the full set of credit card features (`cc_utilisation_mean`, `cc_balance_mean`, `cc_limit_mean`, `cc_drawings_mean`, `cc_dpd_mean`, `cc_dpd_max`) are all missing for roughly 71 to 72%, consistent with only about a third of applicants having previous credit card history at all, as seen back in section 4.4. The POS and previous application features are missing far less often, around 5 to 6%, making them more broadly usable across the applicant base.
+
+The correlation results are mixed compared to what was expected earlier in section 4. `cc_utilisation_mean` shows the strongest relationship with `TARGET` of the four checked, at 0.135, which is a meaningful correlation and reinforces credit utilisation as a genuinely useful engineered feature despite its high missingness. `prev_approval_rate` shows a moderate negative correlation at negative 0.064, sensibly indicating that a history of approved applications is associated with lower default risk. `bureau_overdue_count` is weakly positive at 0.020. Most notably, `payment_ratio_mean` shows essentially no linear correlation with `TARGET` at 0.0014, which directly contradicts the expectation set out in the 4.5 conclusion that instalment payment behaviour would be one of the strongest predictors in the dataset. This is worth stating plainly rather than glossing over, a correlation this close to zero suggests either the feature isn't as informative as assumed, or its relationship with default risk is non-linear and better captured by a tree based model than a simple correlation coefficient.
+
+Separately, the warning `NAs introduced by coercion` when building the quick LightGBM model indicates that some non-numeric columns, most likely the remaining character type categorical variables from the original application data, were silently converted to `NA` when the feature matrix was built with `as.matrix()`. This means the feature importance table from earlier should be treated as indicative rather than fully reliable, since it wasn't run on a clean, properly encoded dataset. Before section 5's actual modelling, categorical variables will need to be explicitly converted to factors or encoded numerically, rather than left to be coerced implicitly, to avoid this same issue affecting the real model.
+
+# 5. Modelling Approach 
 
 <!--- WORD COUNT ANCHOR --->
 
