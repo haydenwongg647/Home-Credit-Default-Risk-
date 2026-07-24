@@ -76,10 +76,74 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 </head>
 
-<body class="fullcontent quarto-light">
+<body class="quarto-light">
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
-
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">1. Introduction</a></li>
+  <li><a href="#data-overview-and-cleaning" id="toc-data-overview-and-cleaning" class="nav-link" data-scroll-target="#data-overview-and-cleaning">2. Data Overview and Cleaning</a>
+  <ul class="collapse">
+  <li><a href="#data-overview" id="toc-data-overview" class="nav-link" data-scroll-target="#data-overview">2.1 Data Overview</a>
+  <ul class="collapse">
+  <li><a href="#application-testtrain" id="toc-application-testtrain" class="nav-link" data-scroll-target="#application-testtrain">Application Test/Train</a></li>
+  <li><a href="#bureau" id="toc-bureau" class="nav-link" data-scroll-target="#bureau">Bureau</a></li>
+  <li><a href="#bureau-balance" id="toc-bureau-balance" class="nav-link" data-scroll-target="#bureau-balance">Bureau Balance</a></li>
+  <li><a href="#credit-card-balance" id="toc-credit-card-balance" class="nav-link" data-scroll-target="#credit-card-balance">Credit Card Balance</a></li>
+  <li><a href="#home-credit-columns-description" id="toc-home-credit-columns-description" class="nav-link" data-scroll-target="#home-credit-columns-description">Home Credit Columns Description</a></li>
+  <li><a href="#installments-payments" id="toc-installments-payments" class="nav-link" data-scroll-target="#installments-payments">Installments Payments</a></li>
+  <li><a href="#pos-cash-balance" id="toc-pos-cash-balance" class="nav-link" data-scroll-target="#pos-cash-balance">POS Cash Balance</a></li>
+  <li><a href="#previous-application" id="toc-previous-application" class="nav-link" data-scroll-target="#previous-application">Previous Application</a></li>
+  </ul></li>
+  <li><a href="#data-cleaning" id="toc-data-cleaning" class="nav-link" data-scroll-target="#data-cleaning">2.2 Data Cleaning</a></li>
+  </ul></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis">3. Exploratory Data Analysis</a>
+  <ul class="collapse">
+  <li><a href="#target-variable-distribution" id="toc-target-variable-distribution" class="nav-link" data-scroll-target="#target-variable-distribution">3.1 Target Variable distribution</a></li>
+  <li><a href="#missing-data-overview" id="toc-missing-data-overview" class="nav-link" data-scroll-target="#missing-data-overview">3.2 Missing Data Overview</a></li>
+  <li><a href="#numeric-predictors-vs-target" id="toc-numeric-predictors-vs-target" class="nav-link" data-scroll-target="#numeric-predictors-vs-target">3.3 Numeric Predictors vs Target</a></li>
+  <li><a href="#external-credit-scores" id="toc-external-credit-scores" class="nav-link" data-scroll-target="#external-credit-scores">3.4 External Credit Scores</a></li>
+  <li><a href="#categorical-predictors-vs.-target" id="toc-categorical-predictors-vs.-target" class="nav-link" data-scroll-target="#categorical-predictors-vs.-target">3.5 Categorical Predictors vs.&nbsp;Target</a></li>
+  <li><a href="#correlation-analysis" id="toc-correlation-analysis" class="nav-link" data-scroll-target="#correlation-analysis">3.6 Correlation Analysis</a></li>
+  </ul></li>
+  <li><a href="#feature-engineering" id="toc-feature-engineering" class="nav-link" data-scroll-target="#feature-engineering"><strong>4. Feature Engineering</strong></a>
+  <ul class="collapse">
+  <li><a href="#bureau-bureau-balance-aggregation" id="toc-bureau-bureau-balance-aggregation" class="nav-link" data-scroll-target="#bureau-bureau-balance-aggregation">4.1 Bureau &amp; Bureau Balance Aggregation</a></li>
+  <li><a href="#previous-application-aggregation" id="toc-previous-application-aggregation" class="nav-link" data-scroll-target="#previous-application-aggregation">4.2 Previous Application Aggregation</a></li>
+  <li><a href="#pos_cash_balance-aggregation" id="toc-pos_cash_balance-aggregation" class="nav-link" data-scroll-target="#pos_cash_balance-aggregation">4.3 POS_CASH_balance Aggregation</a></li>
+  <li><a href="#credit-card-balance-aggregation" id="toc-credit-card-balance-aggregation" class="nav-link" data-scroll-target="#credit-card-balance-aggregation">4.4 Credit Card Balance Aggregation</a></li>
+  <li><a href="#installments-payments-aggregation" id="toc-installments-payments-aggregation" class="nav-link" data-scroll-target="#installments-payments-aggregation">4.5 Installments Payments Aggregation</a></li>
+  <li><a href="#merging-engineered-features-with-application-data" id="toc-merging-engineered-features-with-application-data" class="nav-link" data-scroll-target="#merging-engineered-features-with-application-data">4.6 Merging Engineered Features with Application Data</a></li>
+  <li><a href="#final-feature-set-summary" id="toc-final-feature-set-summary" class="nav-link" data-scroll-target="#final-feature-set-summary">4.7 Final Feature Set Summary</a></li>
+  </ul></li>
+  <li><a href="#modelling-approach" id="toc-modelling-approach" class="nav-link" data-scroll-target="#modelling-approach">5. Modelling Approach</a>
+  <ul class="collapse">
+  <li><a href="#preparing-data-for-modelling" id="toc-preparing-data-for-modelling" class="nav-link" data-scroll-target="#preparing-data-for-modelling">5.1 Preparing Data for Modelling</a></li>
+  <li><a href="#baseline-model-logistical-regression" id="toc-baseline-model-logistical-regression" class="nav-link" data-scroll-target="#baseline-model-logistical-regression">5.2 Baseline Model (Logistical Regression)</a></li>
+  <li><a href="#main-model-lightgbm" id="toc-main-model-lightgbm" class="nav-link" data-scroll-target="#main-model-lightgbm">5.3 Main Model (LightGBM)</a></li>
+  <li><a href="#model-comparison" id="toc-model-comparison" class="nav-link" data-scroll-target="#model-comparison">5.4 Model Comparison</a></li>
+  </ul></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">6. Results</a>
+  <ul class="collapse">
+  <li><a href="#overall-model-performance" id="toc-overall-model-performance" class="nav-link" data-scroll-target="#overall-model-performance">6.1 Overall Model Performance</a></li>
+  <li><a href="#confusion-matrix-and-classification-metrics" id="toc-confusion-matrix-and-classification-metrics" class="nav-link" data-scroll-target="#confusion-matrix-and-classification-metrics">6.2 Confusion Matrix and Classification Metrics</a></li>
+  <li><a href="#threshold-selection" id="toc-threshold-selection" class="nav-link" data-scroll-target="#threshold-selection">6.3 Threshold Selection</a></li>
+  <li><a href="#error-analysis" id="toc-error-analysis" class="nav-link" data-scroll-target="#error-analysis">6.4 Error Analysis</a></li>
+  </ul></li>
+  <li><a href="#model-interpretation" id="toc-model-interpretation" class="nav-link" data-scroll-target="#model-interpretation">7. Model Interpretation</a>
+  <ul class="collapse">
+  <li><a href="#global-feature-importance" id="toc-global-feature-importance" class="nav-link" data-scroll-target="#global-feature-importance">7.1 Global Feature Importance</a></li>
+  <li><a href="#shap-summary-plot" id="toc-shap-summary-plot" class="nav-link" data-scroll-target="#shap-summary-plot">7.2 SHAP Summary Plot</a></li>
+  <li><a href="#individual-prediction-explanations" id="toc-individual-prediction-explanations" class="nav-link" data-scroll-target="#individual-prediction-explanations">7.3 Individual Prediction Explanations</a></li>
+  <li><a href="#interpretation-summary" id="toc-interpretation-summary" class="nav-link" data-scroll-target="#interpretation-summary">7.4 Interpretation Summary</a></li>
+  </ul></li>
+  <li><a href="#conclusion-and-limitations" id="toc-conclusion-and-limitations" class="nav-link" data-scroll-target="#conclusion-and-limitations">8. Conclusion and Limitations</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="hayden_wong_project.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -2672,10 +2736,1160 @@ found. Detection of CPU cores might not be accurate.</code></pre>
 </section>
 <section id="modelling-approach" class="level1">
 <h1>5. Modelling Approach</h1>
+<p>With a cleaned, feature engineered dataset now built, this section moves into training and evaluating models that predict loan default risk. The approach starts with a simple, interpretable baseline (regularised logistic regression), then moves to a gradient boosting model (LightGBM), which is generally better suited to a dataset like this given the mix of missing values, non-linear relationships, and interactions between features that a linear model can’t easily capture on its own. Comparing the two provides a clear sense of how much predictive value the more complex model actually adds, rather than assuming a more sophisticated approach is automatically better. All models are evaluated using AUC-ROC, consistent with the metric established in section 3 given the class imbalance in <code>TARGET</code>.</p>
+<section id="preparing-data-for-modelling" class="level2">
+<h2 class="anchored" data-anchor-id="preparing-data-for-modelling">5.1 Preparing Data for Modelling</h2>
+<p>Before any model can be trained, two things need to be sorted out. First, the categorical variables in <code>train_dt</code> need to be properly encoded, since leaving them as character columns is what caused the silent <code>NA</code> coercion warning back in section 4.7 when the feature matrix was built. Second, a validation set needs to be carved out from <code>train_dt</code>, since evaluating a model only on the data it was trained on gives an overly optimistic sense of how well it will actually perform, and there’s no <code>TARGET</code> column in the real Kaggle test set to check against directly.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb132"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb132-1"><a href="#cb132-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
+<span id="cb132-2"><a href="#cb132-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span>
+<span id="cb132-3"><a href="#cb132-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb132-4"><a href="#cb132-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Identify categorical columns still stored as character</span></span>
+<span id="cb132-5"><a href="#cb132-5" aria-hidden="true" tabindex="-1"></a>categorical_cols <span class="ot">&lt;-</span> <span class="fu">names</span>(train_dt)[<span class="fu">sapply</span>(train_dt, is.character)]</span>
+<span id="cb132-6"><a href="#cb132-6" aria-hidden="true" tabindex="-1"></a>categorical_cols</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>character(0)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb134"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb134-1"><a href="#cb134-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert them to factors</span></span>
+<span id="cb134-2"><a href="#cb134-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (col <span class="cf">in</span> categorical_cols) {</span>
+<span id="cb134-3"><a href="#cb134-3" aria-hidden="true" tabindex="-1"></a>  train_dt[[col]] <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(train_dt[[col]])</span>
+<span id="cb134-4"><a href="#cb134-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb134-5"><a href="#cb134-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb134-6"><a href="#cb134-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Confirm the coercion issue from 4.7 is resolved, no columns should silently become NA now</span></span>
+<span id="cb134-7"><a href="#cb134-7" aria-hidden="true" tabindex="-1"></a>model_cols <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">names</span>(train_dt), <span class="fu">c</span>(<span class="st">"TARGET"</span>, <span class="st">"SK_ID_CURR"</span>))</span>
+<span id="cb134-8"><a href="#cb134-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">sapply</span>(train_dt[, ..model_cols], <span class="cf">function</span>(x) <span class="fu">any</span>(<span class="fu">is.na</span>(<span class="fu">as.numeric</span>(x)) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(x))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb136"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb136-1"><a href="#cb136-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Split into training and validation sets, stratified on TARGET to preserve class balance</span></span>
+<span id="cb136-2"><a href="#cb136-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb136-3"><a href="#cb136-3" aria-hidden="true" tabindex="-1"></a>train_index <span class="ot">&lt;-</span> <span class="fu">createDataPartition</span>(train_dt<span class="sc">$</span>TARGET, <span class="at">p =</span> <span class="fl">0.8</span>, <span class="at">list =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb136-4"><a href="#cb136-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb136-5"><a href="#cb136-5" aria-hidden="true" tabindex="-1"></a>model_train <span class="ot">&lt;-</span> train_dt[train_index]</span>
+<span id="cb136-6"><a href="#cb136-6" aria-hidden="true" tabindex="-1"></a>model_valid <span class="ot">&lt;-</span> train_dt[<span class="sc">-</span>train_index]</span>
+<span id="cb136-7"><a href="#cb136-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb136-8"><a href="#cb136-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Confirm the split preserved the class imbalance from section 3.1</span></span>
+<span id="cb136-9"><a href="#cb136-9" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(<span class="fu">table</span>(model_train<span class="sc">$</span>TARGET))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+        0         1 
+0.9191849 0.0808151 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb138"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb138-1"><a href="#cb138-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(<span class="fu">table</span>(model_valid<span class="sc">$</span>TARGET))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+         0          1 
+0.91961106 0.08038894 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb140"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb140-1"><a href="#cb140-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(model_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 246006    161</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb142"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb142-1"><a href="#cb142-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(model_valid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 61501   161</code></pre>
+</div>
+</div>
+<p><code>categorical_cols</code> returned <code>character(0)</code>, meaning there were no character type columns left to convert. The categorical variables in <code>train_dt</code> were already stored as factors by this point, most likely as a result of how the data was loaded and processed in earlier sections rather than requiring conversion here. Combined with the coercion check returning 0, this confirms the <code>NAs introduced by coercion</code> warning first flagged in section 4.7 is no longer a concern, since there are no remaining character columns capable of causing that issue when the feature matrix is built for modelling.</p>
+<p>The stratified split worked as intended. <code>model_train</code> shows a class balance of 91.92% repaid versus 8.08% default, and <code>model_valid</code> shows 91.96% versus 8.04%, both closely matching the roughly 92 to 8 split of the original dataset established in section 3.1. This confirms <code>createDataPartition</code> preserved the class imbalance across both sets rather than concentrating defaults unevenly, which is important given how central this imbalance has been to every modelling decision so far, including the choice of AUC-ROC as the evaluation metric. The resulting split produced 246,006 rows in <code>model_train</code> and 61,501 rows in <code>model_valid</code>, an 80/20 split of the full 307,507 applicants, with both sets retaining all 161 columns.</p>
+<p>With the data now properly encoded and split, <code>model_train</code> is ready to be used for fitting both the baseline logistic regression and the LightGBM model in the sections that follow, and <code>model_valid</code> provides a consistent, held out basis for fairly comparing their performance, since neither model will have seen this data during training.</p>
+</section>
+<section id="baseline-model-logistical-regression" class="level2">
+<h2 class="anchored" data-anchor-id="baseline-model-logistical-regression">5.2 Baseline Model (Logistical Regression)</h2>
+<p>Now we fit a regularised logistic regression as a baseline, giving a simple, interpretable reference point that the more complex LightGBM model in section 5.3 needs to meaningfully outperform to justify its added complexity. Unlike LightGBM, glmnet can’t handle missing values or factor variables directly, so this section also needs to impute missing values and convert categorical variables into a numeric matrix before fitting.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb144"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb144-1"><a href="#cb144-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span>
+<span id="cb144-2"><a href="#cb144-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span>
+<span id="cb144-3"><a href="#cb144-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-4"><a href="#cb144-4" aria-hidden="true" tabindex="-1"></a><span class="co"># A small, curated feature set rather than all 161 columns</span></span>
+<span id="cb144-5"><a href="#cb144-5" aria-hidden="true" tabindex="-1"></a>baseline_features <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"EXT_SOURCE_1"</span>, <span class="st">"EXT_SOURCE_2"</span>, <span class="st">"EXT_SOURCE_3"</span>,</span>
+<span id="cb144-6"><a href="#cb144-6" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"AGE_YEARS"</span>, <span class="st">"AMT_CREDIT"</span>,</span>
+<span id="cb144-7"><a href="#cb144-7" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"cc_utilisation_mean"</span>, <span class="st">"prev_approval_rate"</span>)</span>
+<span id="cb144-8"><a href="#cb144-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-9"><a href="#cb144-9" aria-hidden="true" tabindex="-1"></a>baseline_formula <span class="ot">&lt;-</span> <span class="fu">as.formula</span>(<span class="fu">paste</span>(<span class="st">"TARGET ~"</span>, <span class="fu">paste</span>(baseline_features, <span class="at">collapse =</span> <span class="st">" + "</span>)))</span>
+<span id="cb144-10"><a href="#cb144-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-11"><a href="#cb144-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Impute only the columns this baseline actually uses, not all numeric columns</span></span>
+<span id="cb144-12"><a href="#cb144-12" aria-hidden="true" tabindex="-1"></a>model_train_imputed <span class="ot">&lt;-</span> <span class="fu">copy</span>(model_train)</span>
+<span id="cb144-13"><a href="#cb144-13" aria-hidden="true" tabindex="-1"></a>model_valid_imputed <span class="ot">&lt;-</span> <span class="fu">copy</span>(model_valid)</span>
+<span id="cb144-14"><a href="#cb144-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-15"><a href="#cb144-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (col <span class="cf">in</span> baseline_features) {</span>
+<span id="cb144-16"><a href="#cb144-16" aria-hidden="true" tabindex="-1"></a>  med <span class="ot">&lt;-</span> <span class="fu">median</span>(model_train[[col]], <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb144-17"><a href="#cb144-17" aria-hidden="true" tabindex="-1"></a>  model_train_imputed[<span class="fu">is.na</span>(<span class="fu">get</span>(col)), (col) <span class="sc">:</span><span class="er">=</span> med]</span>
+<span id="cb144-18"><a href="#cb144-18" aria-hidden="true" tabindex="-1"></a>  model_valid_imputed[<span class="fu">is.na</span>(<span class="fu">get</span>(col)), (col) <span class="sc">:</span><span class="er">=</span> med]</span>
+<span id="cb144-19"><a href="#cb144-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb144-20"><a href="#cb144-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-21"><a href="#cb144-21" aria-hidden="true" tabindex="-1"></a><span class="co"># A much smaller sample, 10,000 rows instead of 50,000</span></span>
+<span id="cb144-22"><a href="#cb144-22" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb144-23"><a href="#cb144-23" aria-hidden="true" tabindex="-1"></a>sample_index <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(model_train_imputed), <span class="dv">10000</span>)</span>
+<span id="cb144-24"><a href="#cb144-24" aria-hidden="true" tabindex="-1"></a>valid_sample_index <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(model_valid_imputed), <span class="dv">10000</span>)</span>
+<span id="cb144-25"><a href="#cb144-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-26"><a href="#cb144-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign the column selection to a variable first, .. needs a single symbol, not c() inline</span></span>
+<span id="cb144-27"><a href="#cb144-27" aria-hidden="true" tabindex="-1"></a>select_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"TARGET"</span>, baseline_features)</span>
+<span id="cb144-28"><a href="#cb144-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-29"><a href="#cb144-29" aria-hidden="true" tabindex="-1"></a>train_sample <span class="ot">&lt;-</span> model_train_imputed[sample_index, ..select_cols]</span>
+<span id="cb144-30"><a href="#cb144-30" aria-hidden="true" tabindex="-1"></a>valid_sample <span class="ot">&lt;-</span> model_valid_imputed[valid_sample_index, ..select_cols]</span>
+<span id="cb144-31"><a href="#cb144-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-32"><a href="#cb144-32" aria-hidden="true" tabindex="-1"></a>x_train <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(train_sample[, ..baseline_features])</span>
+<span id="cb144-33"><a href="#cb144-33" aria-hidden="true" tabindex="-1"></a>y_train <span class="ot">&lt;-</span> train_sample<span class="sc">$</span>TARGET</span>
+<span id="cb144-34"><a href="#cb144-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-35"><a href="#cb144-35" aria-hidden="true" tabindex="-1"></a>x_valid <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(valid_sample[, ..baseline_features])</span>
+<span id="cb144-36"><a href="#cb144-36" aria-hidden="true" tabindex="-1"></a>y_valid <span class="ot">&lt;-</span> valid_sample<span class="sc">$</span>TARGET</span>
+<span id="cb144-37"><a href="#cb144-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-38"><a href="#cb144-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Single fixed lambda, no cross-validation, this is the main speed saving</span></span>
+<span id="cb144-39"><a href="#cb144-39" aria-hidden="true" tabindex="-1"></a>single_fit <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(x_train, y_train, <span class="at">family =</span> <span class="st">"binomial"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> <span class="fl">0.001</span>)</span>
+<span id="cb144-40"><a href="#cb144-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-41"><a href="#cb144-41" aria-hidden="true" tabindex="-1"></a>valid_preds <span class="ot">&lt;-</span> <span class="fu">predict</span>(single_fit, <span class="at">newx =</span> x_valid, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb144-42"><a href="#cb144-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb144-43"><a href="#cb144-43" aria-hidden="true" tabindex="-1"></a>baseline_roc <span class="ot">&lt;-</span> <span class="fu">roc</span>(y_valid, <span class="fu">as.numeric</span>(valid_preds))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting levels: control = 0, case = 1</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting direction: controls &lt; cases</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb147"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb147-1"><a href="#cb147-1" aria-hidden="true" tabindex="-1"></a>baseline_auc <span class="ot">&lt;-</span> <span class="fu">auc</span>(baseline_roc)</span>
+<span id="cb147-2"><a href="#cb147-2" aria-hidden="true" tabindex="-1"></a>baseline_auc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Area under the curve: 0.7229</code></pre>
+</div>
+</div>
+<p>The baseline logistic regression achieved an AUC of 0.7229 on the validation set. This is a reasonable result given how stripped down the model is, seven features, a small ten thousand row sample, and a single fixed regularisation penalty rather than a properly tuned one, and it’s within the range expected for a model built almost entirely around the EXT_SOURCE scores. It falls slightly below the 0.74 to 0.76 range a fuller baseline with the complete feature set would typically achieve, which makes sense given how much was deliberately left out here due to hardware constraints, most notably the engineered payment behaviour and bureau history features from section 4, and the majority of the 161 available columns overall.</p>
+<p>Even so, 0.7229 is a meaningful, well above chance result, and importantly, it’s not the number this project is ultimately judged against, its purpose is to serve as the reference point that section 5.3’s LightGBM model needs to convincingly beat. Given LightGBM will use the full feature set, handle missing values natively, and capture non-linear relationships and interactions this simplified logistic regression can’t, a meaningfully higher AUC is expected there. This baseline confirms the modelling pipeline works end to end, imputation, matrix construction, fitting, prediction, evaluation, before moving to the more complex model in 5.3.</p>
+</section>
+<section id="main-model-lightgbm" class="level2">
+<h2 class="anchored" data-anchor-id="main-model-lightgbm">5.3 Main Model (LightGBM)</h2>
+<p>With a baseline AUC of 0.7229 established, this section fits a LightGBM model on the full feature set built in section 4. Unlike the logistic regression baseline, LightGBM handles missing values and categorical variables natively, so there’s no need for the imputation step or one-hot encoding that made the baseline so heavy. It’s also a tree based, histogram based algorithm, which is generally far more efficient on tabular data like this than repeated glmnet fits, so despite using the full 161 column feature set and all 246,006 training rows, this should actually run considerably faster and lighter than the baseline did.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb149"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb149-1"><a href="#cb149-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lightgbm)</span>
+<span id="cb149-2"><a href="#cb149-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span>
+<span id="cb149-3"><a href="#cb149-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-4"><a href="#cb149-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Identify categorical columns and convert to integer codes, LightGBM requires</span></span>
+<span id="cb149-5"><a href="#cb149-5" aria-hidden="true" tabindex="-1"></a><span class="co"># integer encoded categoricals rather than R factors passed directly</span></span>
+<span id="cb149-6"><a href="#cb149-6" aria-hidden="true" tabindex="-1"></a>categorical_cols <span class="ot">&lt;-</span> <span class="fu">names</span>(model_train)[<span class="fu">sapply</span>(model_train, is.factor)]</span>
+<span id="cb149-7"><a href="#cb149-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-8"><a href="#cb149-8" aria-hidden="true" tabindex="-1"></a>encode_categoricals <span class="ot">&lt;-</span> <span class="cf">function</span>(dt, cols) {</span>
+<span id="cb149-9"><a href="#cb149-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (col <span class="cf">in</span> cols) {</span>
+<span id="cb149-10"><a href="#cb149-10" aria-hidden="true" tabindex="-1"></a>    dt[[col]] <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(dt[[col]]) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb149-11"><a href="#cb149-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb149-12"><a href="#cb149-12" aria-hidden="true" tabindex="-1"></a>  dt</span>
+<span id="cb149-13"><a href="#cb149-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb149-14"><a href="#cb149-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-15"><a href="#cb149-15" aria-hidden="true" tabindex="-1"></a>train_encoded <span class="ot">&lt;-</span> <span class="fu">copy</span>(model_train)</span>
+<span id="cb149-16"><a href="#cb149-16" aria-hidden="true" tabindex="-1"></a>valid_encoded <span class="ot">&lt;-</span> <span class="fu">copy</span>(model_valid)</span>
+<span id="cb149-17"><a href="#cb149-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-18"><a href="#cb149-18" aria-hidden="true" tabindex="-1"></a>train_encoded <span class="ot">&lt;-</span> <span class="fu">encode_categoricals</span>(train_encoded, categorical_cols)</span>
+<span id="cb149-19"><a href="#cb149-19" aria-hidden="true" tabindex="-1"></a>valid_encoded <span class="ot">&lt;-</span> <span class="fu">encode_categoricals</span>(valid_encoded, categorical_cols)</span>
+<span id="cb149-20"><a href="#cb149-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-21"><a href="#cb149-21" aria-hidden="true" tabindex="-1"></a>feature_cols <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">names</span>(train_encoded), <span class="fu">c</span>(<span class="st">"TARGET"</span>, <span class="st">"SK_ID_CURR"</span>))</span>
+<span id="cb149-22"><a href="#cb149-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-23"><a href="#cb149-23" aria-hidden="true" tabindex="-1"></a>x_train <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(train_encoded[, ..feature_cols])</span>
+<span id="cb149-24"><a href="#cb149-24" aria-hidden="true" tabindex="-1"></a>y_train <span class="ot">&lt;-</span> train_encoded<span class="sc">$</span>TARGET</span>
+<span id="cb149-25"><a href="#cb149-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-26"><a href="#cb149-26" aria-hidden="true" tabindex="-1"></a>x_valid <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(valid_encoded[, ..feature_cols])</span>
+<span id="cb149-27"><a href="#cb149-27" aria-hidden="true" tabindex="-1"></a>y_valid <span class="ot">&lt;-</span> valid_encoded<span class="sc">$</span>TARGET</span>
+<span id="cb149-28"><a href="#cb149-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-29"><a href="#cb149-29" aria-hidden="true" tabindex="-1"></a>lgb_train <span class="ot">&lt;-</span> <span class="fu">lgb.Dataset</span>(<span class="at">data =</span> x_train, <span class="at">label =</span> y_train,</span>
+<span id="cb149-30"><a href="#cb149-30" aria-hidden="true" tabindex="-1"></a>                         <span class="at">categorical_feature =</span> <span class="fu">which</span>(feature_cols <span class="sc">%in%</span> categorical_cols))</span>
+<span id="cb149-31"><a href="#cb149-31" aria-hidden="true" tabindex="-1"></a>lgb_valid <span class="ot">&lt;-</span> <span class="fu">lgb.Dataset.create.valid</span>(lgb_train, <span class="at">data =</span> x_valid, <span class="at">label =</span> y_valid)</span>
+<span id="cb149-32"><a href="#cb149-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-33"><a href="#cb149-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Modest settings with early stopping, so it stops as soon as validation AUC</span></span>
+<span id="cb149-34"><a href="#cb149-34" aria-hidden="true" tabindex="-1"></a><span class="co"># stops improving rather than running the full round count regardless</span></span>
+<span id="cb149-35"><a href="#cb149-35" aria-hidden="true" tabindex="-1"></a>params <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb149-36"><a href="#cb149-36" aria-hidden="true" tabindex="-1"></a>  <span class="at">objective =</span> <span class="st">"binary"</span>,</span>
+<span id="cb149-37"><a href="#cb149-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">"auc"</span>,</span>
+<span id="cb149-38"><a href="#cb149-38" aria-hidden="true" tabindex="-1"></a>  <span class="at">learning_rate =</span> <span class="fl">0.05</span>,</span>
+<span id="cb149-39"><a href="#cb149-39" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_leaves =</span> <span class="dv">31</span>,</span>
+<span id="cb149-40"><a href="#cb149-40" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_data_in_leaf =</span> <span class="dv">20</span></span>
+<span id="cb149-41"><a href="#cb149-41" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb149-42"><a href="#cb149-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb149-43"><a href="#cb149-43" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb149-44"><a href="#cb149-44" aria-hidden="true" tabindex="-1"></a>lgb_model <span class="ot">&lt;-</span> <span class="fu">lgb.train</span>(</span>
+<span id="cb149-45"><a href="#cb149-45" aria-hidden="true" tabindex="-1"></a>  <span class="at">params =</span> params,</span>
+<span id="cb149-46"><a href="#cb149-46" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> lgb_train,</span>
+<span id="cb149-47"><a href="#cb149-47" aria-hidden="true" tabindex="-1"></a>  <span class="at">nrounds =</span> <span class="dv">300</span>,</span>
+<span id="cb149-48"><a href="#cb149-48" aria-hidden="true" tabindex="-1"></a>  <span class="at">valids =</span> <span class="fu">list</span>(<span class="at">valid =</span> lgb_valid),</span>
+<span id="cb149-49"><a href="#cb149-49" aria-hidden="true" tabindex="-1"></a>  <span class="at">early_stopping_rounds =</span> <span class="dv">20</span>,</span>
+<span id="cb149-50"><a href="#cb149-50" aria-hidden="true" tabindex="-1"></a>  <span class="at">verbose =</span> <span class="dv">1</span></span>
+<span id="cb149-51"><a href="#cb149-51" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[LightGBM] [Info] Number of positive: 19881, number of negative: 226125
+[LightGBM] [Info] Auto-choosing row-wise multi-threading, the overhead of testing was 0.083575 seconds.
+You can set `force_row_wise=true` to remove the overhead.
+And if memory is not enough, you can set `force_col_wise=true`.
+[LightGBM] [Info] Total Bins 17162
+[LightGBM] [Info] Number of data points in the train set: 246006, number of used features: 154
+[LightGBM] [Info] [binary:BoostFromScore]: pavg=0.080815 -&gt; initscore=-2.431323
+[LightGBM] [Info] Start training from score -2.431323
+[1]:  valid's auc:0.705912 
+Will train until there is no improvement in 20 rounds.
+[2]:  valid's auc:0.709351 
+[3]:  valid's auc:0.712711 
+[4]:  valid's auc:0.714255 
+[5]:  valid's auc:0.716412 
+[6]:  valid's auc:0.720709 
+[7]:  valid's auc:0.722243 
+[8]:  valid's auc:0.72394 
+[9]:  valid's auc:0.725318 
+[10]:  valid's auc:0.726327 
+[11]:  valid's auc:0.72751 
+[12]:  valid's auc:0.728186 
+[13]:  valid's auc:0.729211 
+[14]:  valid's auc:0.729597 
+[15]:  valid's auc:0.730424 
+[16]:  valid's auc:0.731267 
+[17]:  valid's auc:0.732071 
+[18]:  valid's auc:0.733269 
+[19]:  valid's auc:0.734328 
+[20]:  valid's auc:0.735141 
+[21]:  valid's auc:0.736369 
+[22]:  valid's auc:0.737109 
+[23]:  valid's auc:0.738196 
+[24]:  valid's auc:0.739231 
+[25]:  valid's auc:0.74009 
+[26]:  valid's auc:0.741112 
+[27]:  valid's auc:0.741485 
+[28]:  valid's auc:0.742146 
+[29]:  valid's auc:0.742849 
+[30]:  valid's auc:0.743969 
+[31]:  valid's auc:0.744521 
+[32]:  valid's auc:0.74549 
+[33]:  valid's auc:0.746052 
+[34]:  valid's auc:0.746893 
+[35]:  valid's auc:0.747487 
+[36]:  valid's auc:0.748163 
+[37]:  valid's auc:0.74888 
+[38]:  valid's auc:0.749905 
+[39]:  valid's auc:0.750268 
+[40]:  valid's auc:0.75089 
+[41]:  valid's auc:0.751465 
+[42]:  valid's auc:0.752278 
+[43]:  valid's auc:0.752808 
+[44]:  valid's auc:0.753361 
+[45]:  valid's auc:0.753944 
+[46]:  valid's auc:0.754486 
+[47]:  valid's auc:0.755012 
+[48]:  valid's auc:0.755477 
+[49]:  valid's auc:0.755863 
+[50]:  valid's auc:0.756177 
+[51]:  valid's auc:0.756502 
+[52]:  valid's auc:0.756959 
+[53]:  valid's auc:0.757618 
+[54]:  valid's auc:0.758021 
+[55]:  valid's auc:0.758604 
+[56]:  valid's auc:0.758932 
+[57]:  valid's auc:0.759268 
+[58]:  valid's auc:0.759527 
+[59]:  valid's auc:0.760032 
+[60]:  valid's auc:0.760333 
+[61]:  valid's auc:0.760589 
+[62]:  valid's auc:0.76084 
+[63]:  valid's auc:0.761072 
+[64]:  valid's auc:0.761481 
+[65]:  valid's auc:0.76176 
+[66]:  valid's auc:0.762215 
+[67]:  valid's auc:0.762391 
+[68]:  valid's auc:0.762609 
+[69]:  valid's auc:0.762865 
+[70]:  valid's auc:0.763249 
+[71]:  valid's auc:0.763358 
+[72]:  valid's auc:0.763591 
+[73]:  valid's auc:0.763851 
+[74]:  valid's auc:0.764085 
+[75]:  valid's auc:0.764226 
+[76]:  valid's auc:0.764467 
+[77]:  valid's auc:0.764725 
+[78]:  valid's auc:0.764896 
+[79]:  valid's auc:0.765051 
+[80]:  valid's auc:0.765409 
+[81]:  valid's auc:0.765517 
+[82]:  valid's auc:0.765724 
+[83]:  valid's auc:0.765834 
+[84]:  valid's auc:0.766046 
+[85]:  valid's auc:0.766294 
+[86]:  valid's auc:0.766493 
+[87]:  valid's auc:0.766558 
+[88]:  valid's auc:0.766692 
+[89]:  valid's auc:0.76686 
+[90]:  valid's auc:0.766952 
+[91]:  valid's auc:0.767087 
+[92]:  valid's auc:0.767358 
+[93]:  valid's auc:0.767488 
+[94]:  valid's auc:0.767717 
+[95]:  valid's auc:0.767898 
+[96]:  valid's auc:0.768094 
+[97]:  valid's auc:0.76822 
+[98]:  valid's auc:0.768347 
+[99]:  valid's auc:0.768541 
+[100]:  valid's auc:0.768689 
+[101]:  valid's auc:0.768886 
+[102]:  valid's auc:0.769028 
+[103]:  valid's auc:0.769083 
+[104]:  valid's auc:0.769217 
+[105]:  valid's auc:0.769337 
+[106]:  valid's auc:0.769531 
+[107]:  valid's auc:0.769631 
+[108]:  valid's auc:0.769719 
+[109]:  valid's auc:0.76985 
+[110]:  valid's auc:0.769945 
+[111]:  valid's auc:0.770012 
+[112]:  valid's auc:0.770094 
+[113]:  valid's auc:0.770259 
+[114]:  valid's auc:0.770321 
+[115]:  valid's auc:0.770338 
+[116]:  valid's auc:0.770487 
+[117]:  valid's auc:0.770575 
+[118]:  valid's auc:0.770597 
+[119]:  valid's auc:0.770614 
+[120]:  valid's auc:0.770649 
+[121]:  valid's auc:0.770778 
+[122]:  valid's auc:0.770884 
+[123]:  valid's auc:0.771 
+[124]:  valid's auc:0.771099 
+[125]:  valid's auc:0.771177 
+[126]:  valid's auc:0.771296 
+[127]:  valid's auc:0.771387 
+[128]:  valid's auc:0.771502 
+[129]:  valid's auc:0.771631 
+[130]:  valid's auc:0.771744 
+[131]:  valid's auc:0.771816 
+[132]:  valid's auc:0.771873 
+[133]:  valid's auc:0.771958 
+[134]:  valid's auc:0.772083 
+[135]:  valid's auc:0.7722 
+[136]:  valid's auc:0.772279 
+[137]:  valid's auc:0.772287 
+[138]:  valid's auc:0.772367 
+[139]:  valid's auc:0.772405 
+[140]:  valid's auc:0.772507 
+[141]:  valid's auc:0.772614 
+[142]:  valid's auc:0.772691 
+[143]:  valid's auc:0.772918 
+[144]:  valid's auc:0.77304 
+[145]:  valid's auc:0.773086 
+[146]:  valid's auc:0.773085 
+[147]:  valid's auc:0.773159 
+[148]:  valid's auc:0.773195 
+[149]:  valid's auc:0.7733 
+[150]:  valid's auc:0.773312 
+[151]:  valid's auc:0.77335 
+[152]:  valid's auc:0.773404 
+[153]:  valid's auc:0.773456 
+[154]:  valid's auc:0.773496 
+[155]:  valid's auc:0.77355 
+[156]:  valid's auc:0.773658 
+[157]:  valid's auc:0.773792 
+[158]:  valid's auc:0.773912 
+[159]:  valid's auc:0.774001 
+[160]:  valid's auc:0.774041 
+[161]:  valid's auc:0.774103 
+[162]:  valid's auc:0.774155 
+[163]:  valid's auc:0.774206 
+[164]:  valid's auc:0.774236 
+[165]:  valid's auc:0.774258 
+[166]:  valid's auc:0.774266 
+[167]:  valid's auc:0.774384 
+[168]:  valid's auc:0.774449 
+[169]:  valid's auc:0.774498 
+[170]:  valid's auc:0.774545 
+[171]:  valid's auc:0.774599 
+[172]:  valid's auc:0.774642 
+[173]:  valid's auc:0.774723 
+[174]:  valid's auc:0.774764 
+[175]:  valid's auc:0.774808 
+[176]:  valid's auc:0.774851 
+[177]:  valid's auc:0.774875 
+[178]:  valid's auc:0.774905 
+[179]:  valid's auc:0.774929 
+[180]:  valid's auc:0.774906 
+[181]:  valid's auc:0.77494 
+[182]:  valid's auc:0.774892 
+[183]:  valid's auc:0.774956 
+[184]:  valid's auc:0.774988 
+[185]:  valid's auc:0.774976 
+[186]:  valid's auc:0.774993 
+[187]:  valid's auc:0.775055 
+[188]:  valid's auc:0.775074 
+[189]:  valid's auc:0.775091 
+[190]:  valid's auc:0.775083 
+[191]:  valid's auc:0.775115 
+[192]:  valid's auc:0.775172 
+[193]:  valid's auc:0.775239 
+[194]:  valid's auc:0.775232 
+[195]:  valid's auc:0.775306 
+[196]:  valid's auc:0.775286 
+[197]:  valid's auc:0.775274 
+[198]:  valid's auc:0.775236 
+[199]:  valid's auc:0.775216 
+[200]:  valid's auc:0.775188 
+[201]:  valid's auc:0.775213 
+[202]:  valid's auc:0.775228 
+[203]:  valid's auc:0.775203 
+[204]:  valid's auc:0.775229 
+[205]:  valid's auc:0.775239 
+[206]:  valid's auc:0.775244 
+[207]:  valid's auc:0.775234 
+[208]:  valid's auc:0.77523 
+[209]:  valid's auc:0.775285 
+[210]:  valid's auc:0.77526 
+[211]:  valid's auc:0.7753 
+[212]:  valid's auc:0.775314 
+[213]:  valid's auc:0.775252 
+[214]:  valid's auc:0.775244 
+[215]:  valid's auc:0.775238 
+[216]:  valid's auc:0.775319 
+[217]:  valid's auc:0.775381 
+[218]:  valid's auc:0.775389 
+[219]:  valid's auc:0.775441 
+[220]:  valid's auc:0.775418 
+[221]:  valid's auc:0.775363 
+[222]:  valid's auc:0.7753 
+[223]:  valid's auc:0.775355 
+[224]:  valid's auc:0.775389 
+[225]:  valid's auc:0.775362 
+[226]:  valid's auc:0.775343 
+[227]:  valid's auc:0.775388 
+[228]:  valid's auc:0.775413 
+[229]:  valid's auc:0.775383 
+[230]:  valid's auc:0.775427 
+[231]:  valid's auc:0.775412 
+[232]:  valid's auc:0.775395 
+[233]:  valid's auc:0.775418 
+[234]:  valid's auc:0.775472 
+[235]:  valid's auc:0.775535 
+[236]:  valid's auc:0.775606 
+[237]:  valid's auc:0.775583 
+[238]:  valid's auc:0.775572 
+[239]:  valid's auc:0.775547 
+[240]:  valid's auc:0.775569 
+[241]:  valid's auc:0.775599 
+[242]:  valid's auc:0.775696 
+[243]:  valid's auc:0.775709 
+[244]:  valid's auc:0.775686 
+[245]:  valid's auc:0.775706 
+[246]:  valid's auc:0.775696 
+[247]:  valid's auc:0.775752 
+[248]:  valid's auc:0.7758 
+[249]:  valid's auc:0.775781 
+[250]:  valid's auc:0.775757 
+[251]:  valid's auc:0.775766 
+[252]:  valid's auc:0.775806 
+[253]:  valid's auc:0.775835 
+[254]:  valid's auc:0.775904 
+[255]:  valid's auc:0.775906 
+[256]:  valid's auc:0.77587 
+[257]:  valid's auc:0.775918 
+[258]:  valid's auc:0.775927 
+[259]:  valid's auc:0.77593 
+[260]:  valid's auc:0.775934 
+[261]:  valid's auc:0.775955 
+[262]:  valid's auc:0.775911 
+[263]:  valid's auc:0.775901 
+[264]:  valid's auc:0.775886 
+[265]:  valid's auc:0.775848 
+[266]:  valid's auc:0.775812 
+[267]:  valid's auc:0.775824 
+[268]:  valid's auc:0.775837 
+[269]:  valid's auc:0.775889 
+[270]:  valid's auc:0.775917 
+[271]:  valid's auc:0.775872 
+[272]:  valid's auc:0.775848 
+[273]:  valid's auc:0.775786 
+[274]:  valid's auc:0.775769 
+[275]:  valid's auc:0.775776 
+[276]:  valid's auc:0.775778 
+[277]:  valid's auc:0.775805 
+[278]:  valid's auc:0.775827 
+[279]:  valid's auc:0.775799 
+[280]:  valid's auc:0.775798 
+[281]:  valid's auc:0.775798 
+Early stopping, best iteration is: [261]:  valid's auc:0.775955</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb151"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb151-1"><a href="#cb151-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Best iteration's validation AUC, this is the number to compare against baseline_auc</span></span>
+<span id="cb151-2"><a href="#cb151-2" aria-hidden="true" tabindex="-1"></a>lgb_model<span class="sc">$</span>best_score</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.7759549</code></pre>
+</div>
+</div>
+<p>LightGBM achieved a best validation AUC of 0.7760, reached at iteration 261, with early stopping correctly kicking in twenty rounds later once validation performance stopped improving, exactly the behaviour intended by <code>early_stopping_rounds = 20</code>, since the AUC plateaus and drifts slightly downward from iteration 261 onwards rather than continuing to improve.</p>
+<p>This is a clear improvement over the baseline’s 0.7229, an increase of roughly 0.053 in AUC, and it lands right within the 0.77 to 0.79 range expected for this dataset. The gain makes sense given what LightGBM had access to that the baseline didn’t, the full 161 column feature set rather than seven curated features, native handling of missing values rather than median imputation, and the ability to capture non-linear relationships and interactions between features, particularly relevant given the engineered features from section 4 like <code>cc_utilisation_mean</code> and <code>payment_ratio_mean</code> showed non-trivial importance back in section 4.7’s quick check.</p>
+</section>
+<section id="model-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="model-comparison">5.4 Model Comparison</h2>
+<p>With both models evaluated on the same held out validation set, this section compares them directly to confirm how much predictive value LightGBM actually adds over the simpler baseline, and to visualise that difference through their ROC curves rather than relying on the AUC figures alone.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb153"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb153-1"><a href="#cb153-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span>
+<span id="cb153-2"><a href="#cb153-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb153-3"><a href="#cb153-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb153-4"><a href="#cb153-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Direct numeric comparison</span></span>
+<span id="cb153-5"><a href="#cb153-5" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb153-6"><a href="#cb153-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="fu">c</span>(<span class="st">"Logistic Regression (Baseline)"</span>, <span class="st">"LightGBM"</span>),</span>
+<span id="cb153-7"><a href="#cb153-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">auc =</span> <span class="fu">c</span>(<span class="fu">as.numeric</span>(baseline_auc), lgb_model<span class="sc">$</span>best_score)</span>
+<span id="cb153-8"><a href="#cb153-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb153-9"><a href="#cb153-9" aria-hidden="true" tabindex="-1"></a>comparison<span class="sc">$</span>improvement <span class="ot">&lt;-</span> comparison<span class="sc">$</span>auc <span class="sc">-</span> comparison<span class="sc">$</span>auc[<span class="dv">1</span>]</span>
+<span id="cb153-10"><a href="#cb153-10" aria-hidden="true" tabindex="-1"></a>comparison</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                           model       auc improvement
+1 Logistic Regression (Baseline) 0.7229373  0.00000000
+2                       LightGBM 0.7759549  0.05301761</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb155"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb155-1"><a href="#cb155-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Overlay both ROC curves for a visual comparison</span></span>
+<span id="cb155-2"><a href="#cb155-2" aria-hidden="true" tabindex="-1"></a><span class="co"># lgb_model$best_score reflects the best iteration, get predictions at that same iteration</span></span>
+<span id="cb155-3"><a href="#cb155-3" aria-hidden="true" tabindex="-1"></a>lgb_valid_preds <span class="ot">&lt;-</span> <span class="fu">predict</span>(lgb_model, x_valid, <span class="at">num_iteration =</span> lgb_model<span class="sc">$</span>best_iter)</span>
+<span id="cb155-4"><a href="#cb155-4" aria-hidden="true" tabindex="-1"></a>lgb_roc <span class="ot">&lt;-</span> <span class="fu">roc</span>(y_valid, lgb_valid_preds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting levels: control = 0, case = 1</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting direction: controls &lt; cases</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb158"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb158-1"><a href="#cb158-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb158-2"><a href="#cb158-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">1</span> <span class="sc">-</span> baseline_roc<span class="sc">$</span>specificities, <span class="at">y =</span> baseline_roc<span class="sc">$</span>sensitivities,</span>
+<span id="cb158-3"><a href="#cb158-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> <span class="st">"Logistic Regression (Baseline)"</span>)) <span class="sc">+</span></span>
+<span id="cb158-4"><a href="#cb158-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">1</span> <span class="sc">-</span> lgb_roc<span class="sc">$</span>specificities, <span class="at">y =</span> lgb_roc<span class="sc">$</span>sensitivities,</span>
+<span id="cb158-5"><a href="#cb158-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> <span class="st">"LightGBM"</span>)) <span class="sc">+</span></span>
+<span id="cb158-6"><a href="#cb158-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"grey60"</span>) <span class="sc">+</span></span>
+<span id="cb158-7"><a href="#cb158-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"ROC curve comparison: Baseline vs. LightGBM"</span>,</span>
+<span id="cb158-8"><a href="#cb158-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"False Positive Rate"</span>, <span class="at">y =</span> <span class="st">"True Positive Rate"</span>, <span class="at">color =</span> <span class="st">"Model"</span>) <span class="sc">+</span></span>
+<span id="cb158-9"><a href="#cb158-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-29-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>LightGBM outperformed the logistic regression baseline by roughly 0.053 in AUC, 0.7760 versus 0.7229, a meaningful and consistent improvement rather than a marginal one. The ROC curve comparison shows this visually as well, LightGBM’s curve sits above the baseline’s across essentially the full range of thresholds, meaning it achieves a better true positive rate for any given false positive rate, not just a better result at one specific cutoff.</p>
+<p>This gap is consistent with what would be expected given the differences between the two models discussed in section 5.3, LightGBM had access to the full 161 column feature set rather than seven curated columns, handled missing values natively rather than through median imputation, and could capture non-linear relationships and feature interactions that a linear model structurally cannot. Given this, LightGBM is the clearly preferred model going forward, and section 6 will examine its performance in more depth, including how prediction errors are distributed and where the model is most and least confident, before section 7 turns to interpreting which features are driving its predictions.</p>
+</section>
+</section>
+<section id="results" class="level1">
+<h1>6. Results</h1>
+<p>Section 5 established LightGBM as the stronger of the two models, with a validation AUC of 0.7760 against the baseline’s 0.7229. Now we move beyond that single summary number to examine what the model’s predictions actually look like in practice, how well it separates applicants at different decision thresholds, what its errors tend to look like, and where it’s most and least reliable. Since AUC only measures a model’s ability to rank applicants by risk rather than how it performs at any specific cutoff, this section grounds those results in more concrete, decision relevant terms, closer to how the model would actually need to be used in a real lending context.</p>
+<section id="overall-model-performance" class="level2">
+<h2 class="anchored" data-anchor-id="overall-model-performance">6.1 Overall Model Performance</h2>
+<p>Before breaking performance down by threshold or error type, this section restates the headline result in a bit more depth. AUC alone captures ranking ability but says nothing about the actual shape of the predicted probabilities, so this section also looks at the precision-recall curve, which tends to be more informative than ROC-AUC on an imbalanced problem like this one, since it focuses specifically on how well the model identifies the minority class rather than being flattered by the large number of easy, correctly predicted non-defaulters.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb159"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb159-1"><a href="#cb159-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span>
+<span id="cb159-2"><a href="#cb159-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(PRROC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: rlang</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'rlang'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:data.table':
+
+    :=</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb163"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb163-1"><a href="#cb163-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Restate validation AUC alongside the baseline for context</span></span>
+<span id="cb163-2"><a href="#cb163-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Baseline AUC:"</span>, <span class="fu">round</span>(<span class="fu">as.numeric</span>(baseline_auc), <span class="dv">4</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Baseline AUC: 0.7229 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb165"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb165-1"><a href="#cb165-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"LightGBM AUC:"</span>, <span class="fu">round</span>(lgb_model<span class="sc">$</span>best_score, <span class="dv">4</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>LightGBM AUC: 0.776 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb167"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb167-1"><a href="#cb167-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Precision-Recall AUC, more informative than ROC-AUC given the class imbalance</span></span>
+<span id="cb167-2"><a href="#cb167-2" aria-hidden="true" tabindex="-1"></a>pr_curve <span class="ot">&lt;-</span> <span class="fu">pr.curve</span>(<span class="at">scores.class0 =</span> lgb_valid_preds[y_valid <span class="sc">==</span> <span class="dv">1</span>],</span>
+<span id="cb167-3"><a href="#cb167-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">scores.class1 =</span> lgb_valid_preds[y_valid <span class="sc">==</span> <span class="dv">0</span>],</span>
+<span id="cb167-4"><a href="#cb167-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">curve =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb167-5"><a href="#cb167-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb167-6"><a href="#cb167-6" aria-hidden="true" tabindex="-1"></a>pr_curve<span class="sc">$</span>auc.integral</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2668487</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb169"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb169-1"><a href="#cb169-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(pr_curve, <span class="at">main =</span> <span class="st">"Precision-Recall Curve, LightGBM"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-30-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb170"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb170-1"><a href="#cb170-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Distribution of predicted probabilities by actual class, a quick visual sense</span></span>
+<span id="cb170-2"><a href="#cb170-2" aria-hidden="true" tabindex="-1"></a><span class="co"># of how well separated the two classes are</span></span>
+<span id="cb170-3"><a href="#cb170-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb170-4"><a href="#cb170-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">prediction =</span> lgb_valid_preds, <span class="at">actual =</span> <span class="fu">factor</span>(y_valid)) <span class="sc">%&gt;%</span></span>
+<span id="cb170-5"><a href="#cb170-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> prediction, <span class="at">fill =</span> actual)) <span class="sc">+</span></span>
+<span id="cb170-6"><a href="#cb170-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb170-7"><a href="#cb170-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Distribution of predicted default probability by actual outcome"</span>,</span>
+<span id="cb170-8"><a href="#cb170-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Predicted probability of default"</span>, <span class="at">fill =</span> <span class="st">"Actual TARGET"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-30-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The model achieved a validation AUC of 0.7760, but the precision-recall AUC comes in considerably lower at 0.2669, a large gap that’s expected rather than concerning, and it’s exactly the kind of gap flagged in this section’s intro as typical for a dataset with this level of class imbalance. ROC-AUC benefits from the large number of easy, correctly ranked non-defaulters, while precision-recall AUC focuses specifically on how well the model identifies the roughly 8% of applicants who actually default, a genuinely harder task that this metric doesn’t flatter in the same way.</p>
+<p>The precision-recall curve itself shows a clear pattern, precision starts reasonably high, around 0.6 to 0.7, at very low recall, meaning the model’s most confident predictions are fairly reliable, but precision drops off steadily as recall increases, falling to around 0.2 by the time recall reaches 0.6 to 0.8. This reflects the fundamental tradeoff at the heart of this problem, catching a higher proportion of actual defaulters means accepting a growing number of false positives, applicants incorrectly flagged as high risk. This tradeoff is exactly what section 6.3 will need to navigate when selecting a practical decision threshold.</p>
+<p>The density plot reinforces this same story visually. The two classes are meaningfully separated, with non-defaulters (TARGET = 0) heavily concentrated at low predicted probabilities and a sharp peak near zero, while defaulters (TARGET = 1) show a flatter, more spread out distribution shifted noticeably higher. However, there’s substantial overlap in the low to moderate probability range, roughly 0.05 to 0.2, where a large number of both defaulters and non-defaulters fall, meaning no single threshold in that region will cleanly separate the two groups. This overlap is the direct visual explanation for why the precision-recall curve declines the way it does, and it sets up section 6.2 and 6.3, where a specific threshold needs to be chosen with this tradeoff explicitly in mind, rather than defaulting to an arbitrary cutoff like 0.5.</p>
+</section>
+<section id="confusion-matrix-and-classification-metrics" class="level2">
+<h2 class="anchored" data-anchor-id="confusion-matrix-and-classification-metrics">6.2 Confusion Matrix and Classification Metrics</h2>
+<p>AUC and the precision-recall curve both describe performance across every possible threshold at once, but in practice a lending decision requires picking one specific cutoff and acting on it. This section applies the conventional default threshold of 0.5 to get a concrete confusion matrix and the standard classification metrics derived from it, precision, recall, and F1. This isn’t necessarily the right threshold for this problem, given the class imbalance and the precision-recall tradeoff observed in 6.1, but it provides a clear, interpretable starting point before exploring whether a different cutoff would serve the model’s practical purpose better.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb171"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb171-1"><a href="#cb171-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span>
+<span id="cb171-2"><a href="#cb171-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb171-3"><a href="#cb171-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply the conventional 0.5 threshold</span></span>
+<span id="cb171-4"><a href="#cb171-4" aria-hidden="true" tabindex="-1"></a>predicted_class <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lgb_valid_preds <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb171-5"><a href="#cb171-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb171-6"><a href="#cb171-6" aria-hidden="true" tabindex="-1"></a>conf_matrix <span class="ot">&lt;-</span> <span class="fu">confusionMatrix</span>(</span>
+<span id="cb171-7"><a href="#cb171-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">factor</span>(predicted_class, <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)),</span>
+<span id="cb171-8"><a href="#cb171-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">factor</span>(y_valid, <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)),</span>
+<span id="cb171-9"><a href="#cb171-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">positive =</span> <span class="st">"1"</span></span>
+<span id="cb171-10"><a href="#cb171-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb171-11"><a href="#cb171-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb171-12"><a href="#cb171-12" aria-hidden="true" tabindex="-1"></a>conf_matrix</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confusion Matrix and Statistics
+
+          Reference
+Prediction     0     1
+         0 56442  4768
+         1   115   176
+                                          
+               Accuracy : 0.9206          
+                 95% CI : (0.9184, 0.9227)
+    No Information Rate : 0.9196          
+    P-Value [Acc &gt; NIR] : 0.1849          
+                                          
+                  Kappa : 0.0588          
+                                          
+ Mcnemar's Test P-Value : &lt;2e-16          
+                                          
+            Sensitivity : 0.035599        
+            Specificity : 0.997967        
+         Pos Pred Value : 0.604811        
+         Neg Pred Value : 0.922104        
+             Prevalence : 0.080389        
+         Detection Rate : 0.002862        
+   Detection Prevalence : 0.004732        
+      Balanced Accuracy : 0.516783        
+                                          
+       'Positive' Class : 1               
+                                          </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb173"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb173-1"><a href="#cb173-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pull out the key metrics explicitly for easy reference in the write-up</span></span>
+<span id="cb173-2"><a href="#cb173-2" aria-hidden="true" tabindex="-1"></a>precision <span class="ot">&lt;-</span> conf_matrix<span class="sc">$</span>byClass[<span class="st">"Precision"</span>]</span>
+<span id="cb173-3"><a href="#cb173-3" aria-hidden="true" tabindex="-1"></a>recall <span class="ot">&lt;-</span> conf_matrix<span class="sc">$</span>byClass[<span class="st">"Recall"</span>]</span>
+<span id="cb173-4"><a href="#cb173-4" aria-hidden="true" tabindex="-1"></a>f1 <span class="ot">&lt;-</span> conf_matrix<span class="sc">$</span>byClass[<span class="st">"F1"</span>]</span>
+<span id="cb173-5"><a href="#cb173-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb173-6"><a href="#cb173-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Precision:"</span>, <span class="fu">round</span>(precision, <span class="dv">4</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Precision: 0.6048 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb175"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb175-1"><a href="#cb175-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Recall:"</span>, <span class="fu">round</span>(recall, <span class="dv">4</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Recall: 0.0356 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb177"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb177-1"><a href="#cb177-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"F1 Score:"</span>, <span class="fu">round</span>(f1, <span class="dv">4</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>F1 Score: 0.0672 </code></pre>
+</div>
+</div>
+<p>At the 0.5 threshold, the model correctly identified only 176 of the 4,944 actual defaulters in the validation set, a recall of just 0.0356, meaning it catches roughly 3.6% of applicants who go on to default. Precision on the positive predictions it does make is considerably better, 0.6048, so when the model does flag someone as high risk at this threshold, it’s right about 60% of the time, but it’s simply not flagging very many people at all, only 291 applicants in total out of 61,501. The resulting F1 score of 0.0672 reflects just how imbalanced this precision-recall tradeoff is at 0.5.</p>
+<p>The overall accuracy of 92.06% looks strong in isolation, but this is a textbook case of the accuracy paradox flagged as a risk all the way back in section 3.1, it’s barely above the No Information Rate of 91.96%, the accuracy achievable by simply predicting “no default” for every single applicant. The Kappa statistic of 0.0588, close to zero, confirms this directly, the model is providing very little value beyond chance agreement once class imbalance is accounted for. Balanced accuracy, which averages sensitivity and specificity rather than letting the majority class dominate, comes out at 0.5168, only marginally better than the 0.5 a random classifier would achieve.</p>
+<p>This result makes clear that 0.5 is a poor threshold choice for this problem, not because the model itself is weak, its AUC of 0.7760 shows it ranks applicants by risk reasonably well, but because 0.5 is far too conservative given that only around 8% of applicants actually default. At this cutoff, the model is essentially defaulting to predicting the safe outcome for almost everyone. This directly motivates section 6.3, where the threshold needs to be lowered and the precision-recall tradeoff explored properly, since a lending model that identifies only 3.6% of actual defaulters provides little practical risk protection, regardless of how strong its underlying ranking ability is.</p>
+</section>
+<section id="threshold-selection" class="level2">
+<h2 class="anchored" data-anchor-id="threshold-selection">6.3 Threshold Selection</h2>
+<p>Above we showed that the default 0.5 threshold is a poor choice for this problem, recall was just 3.6%, meaning the model was essentially predicting “no default” for almost everyone despite having a reasonably strong underlying AUC. This section explores how precision, recall, and F1 change across a range of thresholds, to find a cutoff that better reflects the actual purpose of a lending risk model, correctly identifying a meaningful share of likely defaulters, rather than optimising for overall accuracy on a heavily imbalanced target.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb179"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb179-1"><a href="#cb179-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb179-2"><a href="#cb179-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb179-3"><a href="#cb179-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb179-4"><a href="#cb179-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate precision, recall, and F1 across a range of thresholds</span></span>
+<span id="cb179-5"><a href="#cb179-5" aria-hidden="true" tabindex="-1"></a>thresholds <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb179-6"><a href="#cb179-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb179-7"><a href="#cb179-7" aria-hidden="true" tabindex="-1"></a>threshold_metrics <span class="ot">&lt;-</span> <span class="fu">lapply</span>(thresholds, <span class="cf">function</span>(t) {</span>
+<span id="cb179-8"><a href="#cb179-8" aria-hidden="true" tabindex="-1"></a>  pred_class <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(lgb_valid_preds <span class="sc">&gt;=</span> t, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb179-9"><a href="#cb179-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb179-10"><a href="#cb179-10" aria-hidden="true" tabindex="-1"></a>  tp <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_class <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> y_valid <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb179-11"><a href="#cb179-11" aria-hidden="true" tabindex="-1"></a>  fp <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_class <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> y_valid <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb179-12"><a href="#cb179-12" aria-hidden="true" tabindex="-1"></a>  fn <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_class <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> y_valid <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb179-13"><a href="#cb179-13" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb179-14"><a href="#cb179-14" aria-hidden="true" tabindex="-1"></a>  precision <span class="ot">&lt;-</span> <span class="fu">ifelse</span>((tp <span class="sc">+</span> fp) <span class="sc">==</span> <span class="dv">0</span>, <span class="cn">NA</span>, tp <span class="sc">/</span> (tp <span class="sc">+</span> fp))</span>
+<span id="cb179-15"><a href="#cb179-15" aria-hidden="true" tabindex="-1"></a>  recall <span class="ot">&lt;-</span> <span class="fu">ifelse</span>((tp <span class="sc">+</span> fn) <span class="sc">==</span> <span class="dv">0</span>, <span class="cn">NA</span>, tp <span class="sc">/</span> (tp <span class="sc">+</span> fn))</span>
+<span id="cb179-16"><a href="#cb179-16" aria-hidden="true" tabindex="-1"></a>  f1 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(precision) <span class="sc">|</span> <span class="fu">is.na</span>(recall) <span class="sc">|</span> (precision <span class="sc">+</span> recall) <span class="sc">==</span> <span class="dv">0</span>, <span class="cn">NA</span>,</span>
+<span id="cb179-17"><a href="#cb179-17" aria-hidden="true" tabindex="-1"></a>               <span class="dv">2</span> <span class="sc">*</span> precision <span class="sc">*</span> recall <span class="sc">/</span> (precision <span class="sc">+</span> recall))</span>
+<span id="cb179-18"><a href="#cb179-18" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb179-19"><a href="#cb179-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">threshold =</span> t, <span class="at">precision =</span> precision, <span class="at">recall =</span> recall, <span class="at">f1 =</span> f1)</span>
+<span id="cb179-20"><a href="#cb179-20" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">%&gt;%</span> <span class="fu">bind_rows</span>()</span>
+<span id="cb179-21"><a href="#cb179-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb179-22"><a href="#cb179-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise precision, recall, and F1 as the threshold changes</span></span>
+<span id="cb179-23"><a href="#cb179-23" aria-hidden="true" tabindex="-1"></a>threshold_metrics <span class="sc">%&gt;%</span></span>
+<span id="cb179-24"><a href="#cb179-24" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="fu">c</span>(precision, recall, f1), <span class="at">names_to =</span> <span class="st">"metric"</span>, <span class="at">values_to =</span> <span class="st">"value"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb179-25"><a href="#cb179-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> threshold, <span class="at">y =</span> value, <span class="at">color =</span> metric)) <span class="sc">+</span></span>
+<span id="cb179-26"><a href="#cb179-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb179-27"><a href="#cb179-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Precision, Recall, and F1 across decision thresholds"</span>,</span>
+<span id="cb179-28"><a href="#cb179-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Threshold"</span>, <span class="at">y =</span> <span class="st">"Value"</span>, <span class="at">color =</span> <span class="st">"Metric"</span>) <span class="sc">+</span></span>
+<span id="cb179-29"><a href="#cb179-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-32-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb180"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb180-1"><a href="#cb180-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identify the threshold that maximises F1, a reasonable balanced choice</span></span>
+<span id="cb180-2"><a href="#cb180-2" aria-hidden="true" tabindex="-1"></a>best_f1_row <span class="ot">&lt;-</span> threshold_metrics[<span class="fu">which.max</span>(threshold_metrics<span class="sc">$</span>f1), ]</span>
+<span id="cb180-3"><a href="#cb180-3" aria-hidden="true" tabindex="-1"></a>best_f1_row</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   threshold precision    recall        f1
+11      0.15 0.2542373 0.4520631 0.3254459</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb182"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb182-1"><a href="#cb182-1" aria-hidden="true" tabindex="-1"></a><span class="co"># For comparison, also show metrics at a couple of illustrative fixed thresholds</span></span>
+<span id="cb182-2"><a href="#cb182-2" aria-hidden="true" tabindex="-1"></a>threshold_metrics <span class="sc">%&gt;%</span> <span class="fu">filter</span>(threshold <span class="sc">%in%</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  threshold precision    recall        f1
+1       0.1 0.2022435 0.6163026 0.3045477
+2       0.2 0.3036117 0.3264563 0.3146199
+3       0.3 0.3868101 0.1672735 0.2335498</code></pre>
+</div>
+</div>
+<p><strong>Conclusion:</strong><br>
+</p>
+<p>The plot shows the expected tradeoff clearly, recall declines steadily as the threshold rises, from around 0.83 at threshold 0.05 down to roughly 0.04 by threshold 0.5, matching the 3.6% recall seen in 6.2, while precision moves in the opposite direction, climbing from around 0.14 up to 0.60 over the same range. F1 peaks in between, forming a clear inverted curve, low at both extremes and highest around the middle of the range.</p>
+<p>The F1-maximising threshold is 0.15, giving a precision of 0.2542, a recall of 0.4521, and an F1 score of 0.3254. Compared to the 0.5 threshold used in section 6.2, this is a substantial shift, recall rises from 3.6% to 45.2%, meaning the model now correctly identifies nearly half of actual defaulters rather than almost none of them, at the cost of precision falling from 0.60 to 0.25, so a larger share of flagged applicants turn out not to default. This is a far more usable operating point for a lending risk model than 0.5, where the model was effectively not flagging anyone.</p>
+<p>The fixed threshold comparison adds useful context around this optimum. At threshold 0.1, recall climbs even further to 0.6163, catching over 60% of defaulters, but precision drops to 0.2022, meaning roughly four out of every five flagged applicants would turn out to be safe. At threshold 0.3, the pattern reverses, precision rises to 0.3868 but recall falls to 0.1673, back toward missing the majority of actual defaulters. The F1-optimal threshold of 0.15 sits sensibly between these two, but the right choice ultimately depends on the real-world cost of each error type, discussed in this section’s intro, in a lending context, missing an actual defaulter, a false negative, typically carries a larger financial cost than unnecessarily scrutinising a safe applicant, a false positive, which would argue for operating closer to the 0.1 end of this range, prioritising recall over the pure F1-optimal point, rather than treating 0.15 as automatically correct. This tradeoff is the main takeaway of this section, and it directly motivates the error analysis in section 6.4, which looks at what these misclassifications actually look like at a chosen operating point.</p>
+</section>
+<section id="error-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="error-analysis">6.4 Error Analysis</h2>
+<p>Section 6.3 settled on 0.15 as a reasonable operating threshold, balancing precision and recall rather than defaulting to 0.5. This section looks more closely at what the model actually gets wrong at that threshold, specifically the false negatives, actual defaulters the model missed, and the false positives, safe applicants the model incorrectly flagged, to see whether these errors cluster around particular characteristics rather than being spread evenly across the applicant population. This sets up section 7, where SHAP values will explain why individual predictions were made, by first establishing where the model’s blind spots actually are.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb184"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb184-1"><a href="#cb184-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb184-2"><a href="#cb184-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb184-3"><a href="#cb184-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Classify predictions at the chosen threshold and label each case by outcome type</span></span>
+<span id="cb184-4"><a href="#cb184-4" aria-hidden="true" tabindex="-1"></a>error_analysis <span class="ot">&lt;-</span> model_valid <span class="sc">%&gt;%</span></span>
+<span id="cb184-5"><a href="#cb184-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb184-6"><a href="#cb184-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">predicted_prob =</span> lgb_valid_preds,</span>
+<span id="cb184-7"><a href="#cb184-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">predicted_class =</span> <span class="fu">ifelse</span>(predicted_prob <span class="sc">&gt;=</span> <span class="fl">0.15</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb184-8"><a href="#cb184-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">outcome_type =</span> <span class="fu">case_when</span>(</span>
+<span id="cb184-9"><a href="#cb184-9" aria-hidden="true" tabindex="-1"></a>      predicted_class <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> TARGET <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="st">"True Positive"</span>,</span>
+<span id="cb184-10"><a href="#cb184-10" aria-hidden="true" tabindex="-1"></a>      predicted_class <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> TARGET <span class="sc">==</span> <span class="dv">0</span> <span class="sc">~</span> <span class="st">"True Negative"</span>,</span>
+<span id="cb184-11"><a href="#cb184-11" aria-hidden="true" tabindex="-1"></a>      predicted_class <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> TARGET <span class="sc">==</span> <span class="dv">0</span> <span class="sc">~</span> <span class="st">"False Positive"</span>,</span>
+<span id="cb184-12"><a href="#cb184-12" aria-hidden="true" tabindex="-1"></a>      predicted_class <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> TARGET <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="st">"False Negative"</span></span>
+<span id="cb184-13"><a href="#cb184-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb184-14"><a href="#cb184-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb184-15"><a href="#cb184-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb184-16"><a href="#cb184-16" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(error_analysis<span class="sc">$</span>outcome_type)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+False Negative False Positive  True Negative  True Positive 
+          2709           6556          50001           2235 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb186"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb186-1"><a href="#cb186-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare key feature values across outcome types, focusing on the strongest</span></span>
+<span id="cb186-2"><a href="#cb186-2" aria-hidden="true" tabindex="-1"></a><span class="co"># predictors identified throughout the project, EXT_SOURCE scores and age</span></span>
+<span id="cb186-3"><a href="#cb186-3" aria-hidden="true" tabindex="-1"></a>error_analysis <span class="sc">%&gt;%</span></span>
+<span id="cb186-4"><a href="#cb186-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(outcome_type) <span class="sc">%&gt;%</span></span>
+<span id="cb186-5"><a href="#cb186-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb186-6"><a href="#cb186-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ext_source_1 =</span> <span class="fu">mean</span>(EXT_SOURCE_1, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb186-7"><a href="#cb186-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ext_source_2 =</span> <span class="fu">mean</span>(EXT_SOURCE_2, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb186-8"><a href="#cb186-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ext_source_3 =</span> <span class="fu">mean</span>(EXT_SOURCE_3, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb186-9"><a href="#cb186-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_age =</span> <span class="fu">mean</span>(AGE_YEARS, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb186-10"><a href="#cb186-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_income =</span> <span class="fu">mean</span>(AMT_INCOME_TOTAL_CAPPED, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb186-11"><a href="#cb186-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb186-12"><a href="#cb186-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 7
+  outcome_type   mean_ext_source_1 mean_ext_source_2 mean_ext_source_3 mean_age
+  &lt;chr&gt;                      &lt;dbl&gt;             &lt;dbl&gt;             &lt;dbl&gt;    &lt;dbl&gt;
+1 False Negative             0.452             0.496             0.493     42.6
+2 False Positive             0.303             0.335             0.291     38.6
+3 True Negative              0.537             0.549             0.548     45.0
+4 True Positive              0.284             0.308             0.262     37.9
+# ℹ 2 more variables: mean_income &lt;dbl&gt;, n &lt;int&gt;</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb188"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb188-1"><a href="#cb188-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Focus specifically on false negatives, the more costly error in a lending context,</span></span>
+<span id="cb188-2"><a href="#cb188-2" aria-hidden="true" tabindex="-1"></a><span class="co"># compare them against true positives to see what distinguishes missed defaulters</span></span>
+<span id="cb188-3"><a href="#cb188-3" aria-hidden="true" tabindex="-1"></a><span class="co"># from correctly caught ones</span></span>
+<span id="cb188-4"><a href="#cb188-4" aria-hidden="true" tabindex="-1"></a>error_analysis <span class="sc">%&gt;%</span></span>
+<span id="cb188-5"><a href="#cb188-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(outcome_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"False Negative"</span>, <span class="st">"True Positive"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb188-6"><a href="#cb188-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(outcome_type) <span class="sc">%&gt;%</span></span>
+<span id="cb188-7"><a href="#cb188-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb188-8"><a href="#cb188-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ext_source_2 =</span> <span class="fu">mean</span>(EXT_SOURCE_2, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb188-9"><a href="#cb188-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_predicted_prob =</span> <span class="fu">mean</span>(predicted_prob, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb188-10"><a href="#cb188-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_cc_utilisation =</span> <span class="fu">mean</span>(cc_utilisation_mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb188-11"><a href="#cb188-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_payment_ratio =</span> <span class="fu">mean</span>(payment_ratio_mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb188-12"><a href="#cb188-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 5
+  outcome_type   mean_ext_source_2 mean_predicted_prob mean_cc_utilisation
+  &lt;chr&gt;                      &lt;dbl&gt;               &lt;dbl&gt;               &lt;dbl&gt;
+1 False Negative             0.496              0.0768               0.372
+2 True Positive              0.308              0.291                0.604
+# ℹ 1 more variable: mean_payment_ratio &lt;dbl&gt;</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb190"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb190-1"><a href="#cb190-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise where false negatives sit within the predicted probability distribution,</span></span>
+<span id="cb190-2"><a href="#cb190-2" aria-hidden="true" tabindex="-1"></a><span class="co"># were they close to the threshold, or missed by a wide margin</span></span>
+<span id="cb190-3"><a href="#cb190-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb190-4"><a href="#cb190-4" aria-hidden="true" tabindex="-1"></a>error_analysis <span class="sc">%&gt;%</span></span>
+<span id="cb190-5"><a href="#cb190-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(outcome_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"False Negative"</span>, <span class="st">"True Positive"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb190-6"><a href="#cb190-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> predicted_prob, <span class="at">fill =</span> outcome_type)) <span class="sc">+</span></span>
+<span id="cb190-7"><a href="#cb190-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">position =</span> <span class="st">"identity"</span>, <span class="at">bins =</span> <span class="dv">30</span>) <span class="sc">+</span></span>
+<span id="cb190-8"><a href="#cb190-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.15</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"black"</span>) <span class="sc">+</span></span>
+<span id="cb190-9"><a href="#cb190-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Predicted probability for actual defaulters, missed vs. caught"</span>,</span>
+<span id="cb190-10"><a href="#cb190-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Predicted probability of default"</span>, <span class="at">fill =</span> <span class="st">"Outcome"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-33-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>At the 0.15 threshold, the model produced 2,235 true positives, 2,709 false negatives, 6,556 false positives, and 50,001 true negatives, matching the recall (0.4521) and precision (0.2543) figures from section 6.3. This means that even at the more permissive threshold, the model still misses more actual defaulters than it catches, 2,709 missed versus 2,235 correctly identified, though this is a substantial improvement over the 4,768 missed at the 0.5 threshold used in 6.2.</p>
+<p>The feature comparison across outcome types reveals a clear and consistent pattern. False negatives, the defaulters the model missed, have noticeably higher EXT_SOURCE scores on average (0.452, 0.496, and 0.493 across the three sources) than true positives, the defaulters correctly caught (0.284, 0.308, and 0.262). False negatives are also older on average, 42.6 years versus 37.9 years for true positives. In other words, the applicants the model fails to flag are ones who looked relatively creditworthy by the strongest available predictors, higher external credit scores and older age, both signals normally associated with lower risk, yet they defaulted regardless. This is a meaningful limitation, the model isn’t failing randomly, it’s specifically struggling with defaulters who don’t fit the usual risk profile.</p>
+<p>The false negative versus true positive comparison reinforces this further. False negatives show a notably lower average credit card utilisation (0.372) than true positives (0.604), again indicating the missed defaulters didn’t display the behavioural warning signs, like heavy credit utilisation, that the model has learned to associate with risk. Their average predicted probability was just 0.077, far below the 0.15 threshold, compared to 0.291 for true positives.</p>
+<p>The histogram makes this especially clear, the large majority of false negatives are concentrated well below the 0.15 threshold line, many clustered as low as 0.02 to 0.10, not sitting just beneath the cutoff waiting to be caught by a small threshold adjustment. This is an important distinction, it means these errors are not primarily a threshold calibration issue that could be fixed by lowering the cutoff further, since doing so would come at a steep cost in precision as shown in 6.3. Rather, this points to a genuine limitation in the feature set itself, there may be risk factors driving these particular defaults that aren’t well captured by the EXT_SOURCE scores, credit utilisation, or the other engineered features built in section 4. This is a useful, honest finding to carry into the conclusion of the report, and it sets up section 7’s SHAP analysis well, understanding which features drive the model’s confident predictions may help clarify why these specific missed cases fell through the gaps.</p>
+</section>
+</section>
+<section id="model-interpretation" class="level1">
+<h1>7. Model Interpretation</h1>
+<p>Section 6 established how well the model performs and where its errors tend to occur, but it didn’t explain why the model makes the predictions it does. This matters particularly given the finding from 6.4, that missed defaulters tend to have favourable EXT_SOURCE scores and lower credit utilisation, the kind of pattern that raises the question of what exactly the model is relying on when it gets things wrong. This section uses SHAP (SHapley Additive exPlanations) values to open up the model’s predictions, first at a global level to confirm which features drive risk assessment overall, then at the level of individual applicants, to understand concretely how specific predictions, including some of the false negatives identified in 6.4, were actually built up feature by feature.</p>
+<section id="global-feature-importance" class="level2">
+<h2 class="anchored" data-anchor-id="global-feature-importance">7.1 Global Feature Importance</h2>
+<p>This section moves beyond the quick, imperfect feature importance check from section 4.7, which was run on a coercion affected feature matrix, and instead calculates proper SHAP values on the actual LightGBM model used for the final results in section 6. Unlike the Gain based importance used earlier, SHAP values measure each feature’s actual contribution to individual predictions, then aggregate those contributions to give a more reliable, theoretically grounded picture of overall feature importance across the whole validation set.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb191"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb191-1"><a href="#cb191-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(shapviz)</span>
+<span id="cb191-2"><a href="#cb191-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lightgbm)</span>
+<span id="cb191-3"><a href="#cb191-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb191-4"><a href="#cb191-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Build a shapviz object from the trained model and the validation feature matrix,</span></span>
+<span id="cb191-5"><a href="#cb191-5" aria-hidden="true" tabindex="-1"></a><span class="co"># using the same x_valid matrix built for evaluation in section 6</span></span>
+<span id="cb191-6"><a href="#cb191-6" aria-hidden="true" tabindex="-1"></a>shap_values <span class="ot">&lt;-</span> <span class="fu">shapviz</span>(lgb_model, <span class="at">X_pred =</span> x_valid, <span class="at">X =</span> valid_encoded[, ..feature_cols])</span>
+<span id="cb191-7"><a href="#cb191-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb191-8"><a href="#cb191-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Global importance based on mean absolute SHAP value across all predictions,</span></span>
+<span id="cb191-9"><a href="#cb191-9" aria-hidden="true" tabindex="-1"></a><span class="co"># this is the SHAP equivalent of the Gain metric used in section 4.7, but more reliable</span></span>
+<span id="cb191-10"><a href="#cb191-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_importance</span>(shap_values, <span class="at">kind =</span> <span class="st">"bar"</span>, <span class="at">max_display =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb191-11"><a href="#cb191-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Global feature importance (mean absolute SHAP value)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-34-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb192"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb192-1"><a href="#cb192-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Numeric table version, useful for referencing exact values in the write-up</span></span>
+<span id="cb192-2"><a href="#cb192-2" aria-hidden="true" tabindex="-1"></a>importance_table <span class="ot">&lt;-</span> <span class="fu">sv_importance</span>(shap_values, <span class="at">kind =</span> <span class="st">"no"</span>, <span class="at">max_display =</span> <span class="dv">20</span>)</span>
+<span id="cb192-3"><a href="#cb192-3" aria-hidden="true" tabindex="-1"></a>importance_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                EXT_SOURCE_3                 EXT_SOURCE_2 
+                3.351732e-01                 3.092732e-01 
+                EXT_SOURCE_1          pos_instalment_mean 
+                1.404590e-01                 1.176386e-01 
+                 CODE_GENDER                   AMT_CREDIT 
+                9.425341e-02                 9.218933e-02 
+             AMT_GOODS_PRICE            ORGANIZATION_TYPE 
+                9.161251e-02                 7.514298e-02 
+         NAME_EDUCATION_TYPE                  AMT_ANNUITY 
+                7.259771e-02                 6.686361e-02 
+    instalment_days_late_max           payment_ratio_mean 
+                6.227403e-02                 6.205224e-02 
+            pos_active_count                 FLAG_OWN_CAR 
+                6.017053e-02                 5.792317e-02 
+          prev_refused_count              OCCUPATION_TYPE 
+                4.955433e-02                 4.744824e-02 
+          NAME_FAMILY_STATUS            prev_annuity_mean 
+                4.722414e-02                 4.717658e-02 
+              YEARS_EMPLOYED                DAYS_EMPLOYED 
+                4.384199e-02                 4.302120e-02 
+         cc_utilisation_mean        instalment_late_count 
+                4.065056e-02                 4.047935e-02 
+            instalment_count             pos_months_count 
+                4.004331e-02                 3.753156e-02 
+             FLAG_DOCUMENT_3          instalment_amt_mean 
+                3.684391e-02                 3.509979e-02 
+          prev_approval_rate  REGION_RATING_CLIENT_W_CITY 
+                3.403381e-02                 2.824660e-02 
+    DEF_30_CNT_SOCIAL_CIRCLE      prev_days_decision_mean 
+                2.809790e-02                 2.670430e-02 
+                   AGE_YEARS                   DAYS_BIRTH 
+                2.604141e-02                 2.459855e-02 
+             DAYS_ID_PUBLISH             pos_dpd_def_mean 
+                2.350555e-02                 2.308720e-02 
+            NAME_INCOME_TYPE  bureau_credit_sum_debt_mean 
+                2.172376e-02                 2.150246e-02 
+             FLAG_WORK_PHONE    AMT_REQ_CREDIT_BUREAU_QRT 
+                2.104731e-02                 2.073677e-02 
+                 OWN_CAR_AGE             cc_drawings_mean 
+                2.001210e-02                 1.927509e-02 
+          NAME_CONTRACT_TYPE       bureau_credit_sum_mean 
+                1.894098e-02                 1.721716e-02 
+              TOTALAREA_MODE             YEARS_ID_PUBLISH 
+                1.531052e-02                 1.456460e-02 
+            prev_credit_mean    instalment_days_late_mean 
+                1.423380e-02                 1.416074e-02 
+          WALLSMATERIAL_MODE            DAYS_REGISTRATION 
+                1.141663e-02                 1.123616e-02 
+  REGION_POPULATION_RELATIVE   WEEKDAY_APPR_PROCESS_START 
+                1.052533e-02                 1.018638e-02 
+      REG_CITY_NOT_LIVE_CITY             AMT_INCOME_TOTAL 
+                1.009631e-02                 9.833859e-03 
+      DAYS_LAST_PHONE_CHANGE              cc_balance_mean 
+                7.790016e-03                 7.008066e-03 
+           NAME_HOUSING_TYPE      HOUR_APPR_PROCESS_START 
+                6.905560e-03                 6.337073e-03 
+         bureau_active_count      YEARS_LAST_PHONE_CHANGE 
+                5.888266e-03                 5.736164e-03 
+            FLAG_DOCUMENT_16 YEARS_BEGINEXPLUATATION_MEDI 
+                5.369805e-03                 5.323767e-03 
+                bureau_count           NONLIVINGAREA_MODE 
+                4.984369e-03                 4.785615e-03 
+               FLOORSMAX_AVG              cc_months_count 
+                4.725876e-03                 4.664322e-03 
+               cc_limit_mean        prev_application_mean 
+                4.645495e-03                 4.484470e-03 
+          bureau_max_overdue     DEF_60_CNT_SOCIAL_CIRCLE 
+                4.419163e-03                 4.336550e-03 
+             LIVINGAREA_MEDI           YEARS_REGISTRATION 
+                4.234938e-03                 4.175945e-03 
+         pos_completed_count     OBS_60_CNT_SOCIAL_CIRCLE 
+                4.061571e-03                 3.720614e-03 
+         prev_approved_count                   FLAG_PHONE 
+                3.369698e-03                 3.093927e-03 
+YEARS_BEGINEXPLUATATION_MODE    AMT_REQ_CREDIT_BUREAU_DAY 
+                2.991227e-03                 2.604520e-03 
+           NONLIVINGAREA_AVG   AMT_REQ_CREDIT_BUREAU_YEAR 
+                2.600044e-03                 2.500062e-03 
+             LIVINGAREA_MODE           FONDKAPREMONT_MODE 
+                2.367446e-03                 2.347026e-03 
+     payment_shortfall_count            BASEMENTAREA_MODE 
+                2.223894e-03                 2.159304e-03 
+            FLAG_DOCUMENT_18           NONLIVINGAREA_MEDI 
+                2.118078e-03                 1.823578e-03 
+              prev_app_count                LANDAREA_MODE 
+                1.801550e-03                 1.765973e-03 
+             APARTMENTS_MEDI               APARTMENTS_AVG 
+                1.696040e-03                 1.589546e-03 
+            BASEMENTAREA_AVG             FLAG_DOCUMENT_13 
+                1.469485e-03                 1.458177e-03 
+ YEARS_BEGINEXPLUATATION_AVG     OBS_30_CNT_SOCIAL_CIRCLE 
+                1.449095e-03                 1.357154e-03 
+               ENTRANCES_AVG                  pos_dpd_max 
+                1.313105e-03                 1.225628e-03 
+              LIVINGAREA_AVG              APARTMENTS_MODE 
+                1.102448e-03                 1.059651e-03 
+        prev_cancelled_count                 pos_dpd_mean 
+                1.043478e-03                 1.022306e-03 
+        cc_late_months_count                 LANDAREA_AVG 
+                9.926892e-04                 9.803277e-04 
+   AMT_REQ_CREDIT_BUREAU_MON   AMT_REQ_CREDIT_BUREAU_WEEK 
+                9.213334e-04                 7.782920e-04 
+                 cc_dpd_mean        pos_late_months_count 
+                6.545160e-04                 6.354261e-04 
+              FLOORSMAX_MODE               FLOORSMAX_MEDI 
+                6.061358e-04                 5.934003e-04 
+              ENTRANCES_MODE       bureau_dpd_count_total 
+                5.366771e-04                 5.199305e-04 
+           BASEMENTAREA_MEDI         REGION_RATING_CLIENT 
+                4.829831e-04                 4.665059e-04 
+ cc_min_payment_missed_count                LANDAREA_MEDI 
+                4.381894e-04                 4.280991e-04 
+               ELEVATORS_AVG             FLAG_DOCUMENT_11 
+                4.058877e-04                 3.820489e-04 
+              ELEVATORS_MEDI              FLAG_OWN_REALTY 
+                3.702076e-04                 3.342334e-04 
+              HOUSETYPE_MODE              FLAG_DOCUMENT_6 
+                3.183345e-04                 2.752341e-04 
+             CNT_FAM_MEMBERS              NAME_TYPE_SUITE 
+                2.421779e-04                 2.373518e-04 
+              ELEVATORS_MODE       REG_CITY_NOT_WORK_CITY 
+                2.133468e-04                 2.108946e-04 
+                CNT_CHILDREN             FLAG_DOCUMENT_14 
+                1.975289e-04                 1.753481e-04 
+              ENTRANCES_MEDI              FLAG_DOCUMENT_5 
+                1.739777e-04                 1.607868e-04 
+                  cc_dpd_max                   FLAG_EMAIL 
+                1.438986e-04                 1.289737e-04 
+  AMT_REQ_CREDIT_BUREAU_HOUR  LIVE_REGION_NOT_WORK_REGION 
+                8.808277e-05                 8.320815e-05 
+  REG_REGION_NOT_WORK_REGION      LIVE_CITY_NOT_WORK_CITY 
+                7.569073e-05                 6.303993e-05 
+         EMERGENCYSTATE_MODE         bureau_overdue_count 
+                4.666901e-05                 0.000000e+00 
+                  FLAG_MOBIL               FLAG_EMP_PHONE 
+                0.000000e+00                 0.000000e+00 
+            FLAG_CONT_MOBILE   REG_REGION_NOT_LIVE_REGION 
+                0.000000e+00                 0.000000e+00 
+             FLAG_DOCUMENT_2              FLAG_DOCUMENT_4 
+                0.000000e+00                 0.000000e+00 
+             FLAG_DOCUMENT_7              FLAG_DOCUMENT_8 
+                0.000000e+00                 0.000000e+00 
+             FLAG_DOCUMENT_9             FLAG_DOCUMENT_10 
+                0.000000e+00                 0.000000e+00 
+            FLAG_DOCUMENT_12             FLAG_DOCUMENT_15 
+                0.000000e+00                 0.000000e+00 
+            FLAG_DOCUMENT_17             FLAG_DOCUMENT_19 
+                0.000000e+00                 0.000000e+00 
+            FLAG_DOCUMENT_20             FLAG_DOCUMENT_21 
+                0.000000e+00                 0.000000e+00 
+          DAYS_EMPLOYED_ANOM               INCOME_OUTLIER 
+                0.000000e+00                 0.000000e+00 
+     AMT_INCOME_TOTAL_CAPPED                      HAS_CAR 
+                0.000000e+00                 0.000000e+00 
+          has_bureau_history            has_previous_apps 
+                0.000000e+00                 0.000000e+00 
+             has_pos_history               has_cc_history 
+                0.000000e+00                 0.000000e+00 
+      has_instalment_history 
+                0.000000e+00 </code></pre>
+</div>
+</div>
+<p>The SHAP based global importance broadly confirms the pattern that’s held throughout the project, <code>EXT_SOURCE_3</code> (0.335), <code>EXT_SOURCE_2</code> (0.309), and <code>EXT_SOURCE_1</code> (0.140) dominate by a clear margin, together accounting for far more predictive weight than any other single feature. This reinforces the correlation findings from section 3.4 and the general importance ranking from 4.7.</p>
+<p>Beyond the EXT_SOURCE scores, though, the ranking tells a more nuanced story than the earlier Gain based check in 4.7 suggested. <code>pos_instalment_mean</code> ranks fourth overall (0.118), a considerably stronger showing than it had in the earlier flawed importance table, while <code>cc_utilisation_mean</code>, which ranked fourth in the 4.7 quick check, drops to 21st here (0.041). This is a meaningful discrepancy, and it’s a direct, visible confirmation of the coercion issue flagged back in 4.7, the earlier importance ranking was built on a feature matrix affected by <code>NAs introduced by coercion</code>, and this SHAP based result, run on the properly encoded validation data, should be treated as the more trustworthy of the two.</p>
+<p>A genuinely interesting finding is how much weight several raw application level variables carry alongside the engineered features, <code>CODE_GENDER</code>, <code>AMT_CREDIT</code>, <code>AMT_GOODS_PRICE</code>, <code>ORGANIZATION_TYPE</code>, and <code>NAME_EDUCATION_TYPE</code> all rank in the top ten, ahead of most of the section 4 engineered features except <code>pos_instalment_mean</code>. This suggests the auxiliary table aggregation added real value, as concluded in section 4.7, but didn’t fully eclipse the predictive power already present in the original application data, both sources are contributing meaningfully rather than one dominating the other.</p>
+</section>
+<section id="shap-summary-plot" class="level2">
+<h2 class="anchored" data-anchor-id="shap-summary-plot">7.2 SHAP Summary Plot</h2>
+<p>While the global importance chart in 7.1 shows which features matter most on average, it doesn’t reveal the direction of each feature’s effect, whether high or low values push predictions toward higher or lower default risk, or how consistent that effect is across applicants. This section uses a SHAP summary plot, sometimes called a beeswarm plot, which shows both magnitude and direction of every feature’s effect for every applicant simultaneously, giving a much richer picture than the bar chart in 7.1 alone.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb194"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb194-1"><a href="#cb194-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(shapviz)</span>
+<span id="cb194-2"><a href="#cb194-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb194-3"><a href="#cb194-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Beeswarm plot, colour represents the feature's actual value (low to high),</span></span>
+<span id="cb194-4"><a href="#cb194-4" aria-hidden="true" tabindex="-1"></a><span class="co"># position on the x-axis represents its SHAP value, the effect on that prediction</span></span>
+<span id="cb194-5"><a href="#cb194-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_importance</span>(shap_values, <span class="at">kind =</span> <span class="st">"beeswarm"</span>, <span class="at">max_display =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb194-6"><a href="#cb194-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"SHAP summary plot, direction and magnitude of feature effects"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-35-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb195"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb195-1"><a href="#cb195-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dependence plots for the three strongest individual features, showing how</span></span>
+<span id="cb195-2"><a href="#cb195-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the SHAP value changes as the feature's actual value changes</span></span>
+<span id="cb195-3"><a href="#cb195-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_dependence</span>(shap_values, <span class="at">v =</span> <span class="st">"EXT_SOURCE_3"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 12286 rows containing missing values or values outside the scale range
+(`geom_point()`).</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-35-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb197"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb197-1"><a href="#cb197-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_dependence</span>(shap_values, <span class="at">v =</span> <span class="st">"EXT_SOURCE_2"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 118 rows containing missing values or values outside the scale range
+(`geom_point()`).</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-35-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb199"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb199-1"><a href="#cb199-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_dependence</span>(shap_values, <span class="at">v =</span> <span class="st">"pos_instalment_mean"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 3713 rows containing missing values or values outside the scale range
+(`geom_point()`).</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-35-4.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The beeswarm plot confirms the direction expected from the correlation analysis in section 3.4, for <code>EXT_SOURCE_1</code>, <code>EXT_SOURCE_2</code>, and <code>EXT_SOURCE_3</code>, high feature values (shown in orange/yellow) cluster clearly on the negative SHAP side, pushing predictions toward lower default risk, while low values (purple) cluster on the positive side, pushing toward higher risk. This separation is clean and consistent across all three scores, with minimal colour mixing on either side, confirming these are strong, reliable predictors rather than ones whose effect depends heavily on interactions with other features. The grey points clustered near zero on the EXT_SOURCE rows represent applicants missing that particular score, correctly contributing close to no SHAP effect when the value itself is unavailable.</p>
+<p>The dependence plots reinforce this further. Both <code>EXT_SOURCE_3</code> and <code>EXT_SOURCE_2</code> show a smooth, close to linear, monotonically decreasing relationship with their SHAP value, dropping from around +1.5 at a score near 0 down to around -0.7 to -1 at a score near 0.85, with very little scatter around the trend line. The colouring by the other EXT_SOURCE variable shows no clear additional pattern, suggesting these two features act largely independently of one another rather than interacting strongly, each contributes its own consistent, close to linear effect.</p>
+<p><code>pos_instalment_mean</code>, the feature that stood out in section 7.1 for ranking far higher under SHAP than it had under the earlier Gain based importance check, shows a genuinely interesting and somewhat counterintuitive pattern. Its SHAP value rises steadily as the feature value increases from 0 up to around 30 to 40, then plateaus, meaning applicants with a higher average number of instalments on previous POS or cash loans are associated with higher predicted default risk, not lower, despite this potentially reading as “more loan history” on the surface. This is worth discussing explicitly in the write-up, one plausible explanation is that a higher average instalment count reflects longer, larger previous loans, which may correlate with greater financial strain, rather than simply indicating a longer track record with Home Credit, this is an interpretation worth stating carefully as a hypothesis rather than a confirmed causal claim.</p>
+</section>
+<section id="individual-prediction-explanations" class="level2">
+<h2 class="anchored" data-anchor-id="individual-prediction-explanations">7.3 Individual Prediction Explanations</h2>
+<p>The global patterns from 7.1 and 7.2 explain what the model relies on across the whole dataset, but they don’t show how those effects combine for a single applicant. This section picks out a handful of specific cases and breaks down their individual SHAP values, including at least one false negative from the error analysis in section 6.4, to see concretely how a low predicted risk score was actually built up feature by feature, and whether it lines up with the pattern already identified, high EXT_SOURCE scores and low credit utilisation masking an applicant who went on to default.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb201"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb201-1"><a href="#cb201-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(shapviz)</span>
+<span id="cb201-2"><a href="#cb201-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb201-3"><a href="#cb201-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Pull out a genuine false negative case from the error analysis object built in 6.4,</span></span>
+<span id="cb201-4"><a href="#cb201-4" aria-hidden="true" tabindex="-1"></a><span class="co"># picking the one the model was most confident was safe, since that's the most</span></span>
+<span id="cb201-5"><a href="#cb201-5" aria-hidden="true" tabindex="-1"></a><span class="co"># informative case to explain</span></span>
+<span id="cb201-6"><a href="#cb201-6" aria-hidden="true" tabindex="-1"></a>fn_cases <span class="ot">&lt;-</span> error_analysis <span class="sc">%&gt;%</span></span>
+<span id="cb201-7"><a href="#cb201-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(outcome_type <span class="sc">==</span> <span class="st">"False Negative"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb201-8"><a href="#cb201-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(predicted_prob)</span>
+<span id="cb201-9"><a href="#cb201-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb201-10"><a href="#cb201-10" aria-hidden="true" tabindex="-1"></a>fn_index <span class="ot">&lt;-</span> <span class="fu">which</span>(model_valid<span class="sc">$</span>SK_ID_CURR <span class="sc">==</span> fn_cases<span class="sc">$</span>SK_ID_CURR[<span class="dv">1</span>])</span>
+<span id="cb201-11"><a href="#cb201-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb201-12"><a href="#cb201-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Waterfall plot for this individual false negative, showing exactly which</span></span>
+<span id="cb201-13"><a href="#cb201-13" aria-hidden="true" tabindex="-1"></a><span class="co"># features pushed the prediction down toward "safe" despite this applicant defaulting</span></span>
+<span id="cb201-14"><a href="#cb201-14" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_waterfall</span>(shap_values, <span class="at">row_id =</span> fn_index) <span class="sc">+</span></span>
+<span id="cb201-15"><a href="#cb201-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"SHAP explanation, a missed defaulter (false negative)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-36-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb202"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb202-1"><a href="#cb202-1" aria-hidden="true" tabindex="-1"></a><span class="co"># For comparison, do the same for a correctly identified true positive,</span></span>
+<span id="cb202-2"><a href="#cb202-2" aria-hidden="true" tabindex="-1"></a><span class="co"># to contrast what a "correctly flagged" risk profile looks like</span></span>
+<span id="cb202-3"><a href="#cb202-3" aria-hidden="true" tabindex="-1"></a>tp_cases <span class="ot">&lt;-</span> error_analysis <span class="sc">%&gt;%</span></span>
+<span id="cb202-4"><a href="#cb202-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(outcome_type <span class="sc">==</span> <span class="st">"True Positive"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb202-5"><a href="#cb202-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(predicted_prob))</span>
+<span id="cb202-6"><a href="#cb202-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb202-7"><a href="#cb202-7" aria-hidden="true" tabindex="-1"></a>tp_index <span class="ot">&lt;-</span> <span class="fu">which</span>(model_valid<span class="sc">$</span>SK_ID_CURR <span class="sc">==</span> tp_cases<span class="sc">$</span>SK_ID_CURR[<span class="dv">1</span>])</span>
+<span id="cb202-8"><a href="#cb202-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb202-9"><a href="#cb202-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_waterfall</span>(shap_values, <span class="at">row_id =</span> tp_index) <span class="sc">+</span></span>
+<span id="cb202-10"><a href="#cb202-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"SHAP explanation, a correctly identified defaulter (true positive)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-36-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb203"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb203-1"><a href="#cb203-1" aria-hidden="true" tabindex="-1"></a><span class="co"># And a confidently correct true negative, as a baseline "clearly safe" example</span></span>
+<span id="cb203-2"><a href="#cb203-2" aria-hidden="true" tabindex="-1"></a>tn_cases <span class="ot">&lt;-</span> error_analysis <span class="sc">%&gt;%</span></span>
+<span id="cb203-3"><a href="#cb203-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(outcome_type <span class="sc">==</span> <span class="st">"True Negative"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb203-4"><a href="#cb203-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(predicted_prob)</span>
+<span id="cb203-5"><a href="#cb203-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb203-6"><a href="#cb203-6" aria-hidden="true" tabindex="-1"></a>tn_index <span class="ot">&lt;-</span> <span class="fu">which</span>(model_valid<span class="sc">$</span>SK_ID_CURR <span class="sc">==</span> tn_cases<span class="sc">$</span>SK_ID_CURR[<span class="dv">1</span>])</span>
+<span id="cb203-7"><a href="#cb203-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb203-8"><a href="#cb203-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sv_waterfall</span>(shap_values, <span class="at">row_id =</span> tn_index) <span class="sc">+</span></span>
+<span id="cb203-9"><a href="#cb203-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"SHAP explanation, a confidently correct prediction (true negative)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="hayden_wong_project_files/figure-html/unnamed-chunk-36-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The false negative waterfall confirms exactly the pattern anticipated from section 6.4’s error analysis. This applicant had unusually high scores across all three EXT_SOURCE variables, 0.909, 0.75, and 0.701, and each contributed a substantial negative push toward “safe”, -0.467, -0.45, and -0.291 respectively, together accounting for the majority of the model’s confidence. Only <code>pos_instalment_mean</code> pushed back in the other direction, and only modestly (+0.205). The combined effect landed the prediction at f(x) = -4.61, well below the baseline expectation of -2.84, explaining why this applicant’s predicted probability sat so far under the 0.15 threshold identified in 6.3. This is a case where the model had essentially no meaningful risk signal to work with, every strong predictor it relies on pointed toward this applicant being low risk, yet they defaulted regardless.</p>
+<p>The true positive comparison shows the mirror image, low EXT_SOURCE scores (0.102, 0.13, 0.315) each contributing a strong positive push toward risk (+0.973, +0.536, +0.359), reinforced notably by <code>prev_refused_count = 24</code>, a high number of previously refused applications, adding a further +0.428. This is a genuinely informative addition, it shows the model isn’t relying on EXT_SOURCE alone for its confident correct predictions, a poor track record of prior application refusals compounds with weak external scores to produce a strongly risky classification.</p>
+<p>The most revealing result, however, comes from comparing the false negative directly against the confidently correct true negative. The true negative’s EXT_SOURCE values, 0.785 and 0.677, sit in a similar high range to the false negative’s 0.909, 0.75, and 0.701, yet one applicant repaid (correctly predicted, f(x) = -5.4) while the other defaulted (incorrectly predicted, f(x) = -4.61). This is strong, concrete evidence for the limitation flagged as a hypothesis in section 7.1’s conclusion, applicants with genuinely similar, favourable EXT_SOURCE profiles can have meaningfully different real-world outcomes, and the model has no way to distinguish between them using the features available in this dataset. The false negative isn’t a case of the model misreading a risky signal, it’s a case where no risky signal existed in the data at all. This is an honest and important finding for section 7.4 and the project’s overall conclusion, some defaults in this dataset appear to be driven by factors, an unexpected job loss, a medical event, or another shock not captured by credit history or application data, that no model built on these features could realistically be expected to predict.</p>
+</section>
+<section id="interpretation-summary" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation-summary">7.4 Interpretation Summary</h2>
+<p>Across every stage of this interpretation section, one finding has remained consistent, the three EXT_SOURCE variables dominate the model’s decision making by a wide margin, confirmed independently through correlation analysis in 3.4, Gain based importance in 4.7, SHAP importance in 7.1, the beeswarm plot in 7.2, and every individual waterfall breakdown in 7.3. This is a coherent, well supported result, not an artefact of any single method, and it means the model is, in practice, very close to a sophisticated way of combining three external credit scores, with the remaining 158 features providing meaningful but secondary refinement, particularly <code>pos_instalment_mean</code>, <code>CODE_GENDER</code>, and application level variables like <code>AMT_CREDIT</code> and <code>ORGANIZATION_TYPE</code>.</p>
+<p>The individual explanations in 7.3 add an important qualification to this overall picture, one that the global analysis alone couldn’t reveal. Comparing the false negative case against the true negative case showed two applicants with genuinely similar, favourable EXT_SOURCE profiles, one who repaid and one who defaulted, with the model unable to tell them apart. This directly explains the pattern first identified in section 6.4, false negatives systematically have higher EXT_SOURCE scores than true positives, and confirms it isn’t simply a matter of the model weighting features incorrectly. Rather, it’s a genuine information limitation, some defaults in this dataset appear to be driven by factors not captured anywhere in the available application, bureau, or repayment history data, sudden life events, income shocks, or personal circumstances that leave no trace in a credit file until after the fact.</p>
+<p>This has a direct, honest implication for how the model’s results should be understood. A validation AUC of 0.7760 and a threshold tuned to a recall of roughly 45% are respectable performance figures for a dataset like this, but the interpretability analysis shows why performance plateaus where it does, the model isn’t failing to learn from the data, it’s reaching the limits of what the data can predict. This is a meaningful distinction for the report’s conclusion, framing the model’s missed defaults as evidence of a data limitation rather than a modelling one is both more accurate and more useful for anyone considering how to deploy or improve a model like this in future, better performance may depend more on capturing additional data sources than on further tuning the model itself.</p>
+<p>Finally, the systematic effect of <code>CODE_GENDER</code> observed in 7.2 is worth restating plainly here rather than leaving it as a technical footnote, a model influencing lending decisions that leans meaningfully on a demographic attribute raises a fairness consideration that sits alongside, and to some extent in tension with, its raw predictive performance. Depending on the intended use of a model like this, that finding alone might justify further investigation, a fairness-constrained retraining, or an explicit policy decision about whether that feature should be included at all, regardless of its measured contribution to accuracy. Raising this openly is itself part of a responsible interpretation of the model, not just an accuracy exercise.</p>
+</section>
+</section>
+<section id="conclusion-and-limitations" class="level1">
+<h1>8. Conclusion and Limitations</h1>
+<p>This project set out to predict loan default risk using the Home Credit Default Risk dataset, working across a relational structure of seven tables rather than a single flat file, and the process from raw data to a interpreted model surfaced findings at every stage worth drawing together here.</p>
+<p>The exploratory analysis in section 3 established early that the EXT_SOURCE scores were the strongest available predictors, and that finding held up through every subsequent stage of the project, correlation analysis, feature importance, and SHAP based interpretation all pointed to the same three variables as the dominant drivers of the model’s predictions. Feature engineering in section 4 aggregated the five auxiliary tables into applicant level summaries, and while this process surfaced real, measurable value, several engineered features, particularly <code>pos_instalment_mean</code>, <code>cc_utilisation_mean</code>, and <code>prev_approval_rate</code>, ranked among the more important predictors, it also required careful handling of missingness that carried genuine meaning, an applicant with no bureau history is not the same as one with missing data.</p>
+<p>The modelling comparison in section 5 showed that the added complexity of LightGBM was clearly justified over a simpler logistic regression baseline, improving validation AUC from 0.7229 to 0.7760. Section 6’s deeper evaluation showed why AUC alone doesn’t tell the full story for a problem this imbalanced, at the naive 0.5 threshold the model was barely better than predicting the majority class for everyone, and only after properly exploring the precision-recall tradeoff did a genuinely useful operating threshold of 0.15 emerge, lifting recall from 3.6% to 45.2%.</p>
+<p>Perhaps the most important finding of the whole project came out of sections 6.4 and 7.3 together. The model’s errors weren’t random or due to poor feature weighting, they reflected a real limit in what the available data can predict. A false negative and a true negative with genuinely similar EXT_SOURCE profiles showed the model has no way of distinguishing an applicant who happens to default from one who happens to repay, when the difference between them isn’t captured anywhere in credit history or application data. This reframes the model’s ceiling not as a shortcoming to be tuned away, but as an honest signal about what additional data sources, rather than further modelling effort, might be needed to improve on this result.</p>
+<p>Section 7.2 also surfaced a fairness consideration worth restating here rather than treating as a side note, <code>CODE_GENDER</code> showed a consistent, meaningful effect on predicted risk. Any real deployment of a model like this would need to weigh that finding seriously, alongside its accuracy, before being used to inform actual lending decisions.</p>
+<p><strong>Limitations.</strong> Beyond the data ceiling discussed above, this project made several simplifying choices that would be worth revisiting with more time or computing resources. The baseline logistic regression was trained on a small, curated feature subset and a reduced sample due to hardware constraints, meaning its comparison against LightGBM likely understates what a fully specified baseline could achieve. Missing value handling for the engineered features relied on simple flag and impute strategies rather than more sophisticated approaches. The train/validation split, while stratified, was a single split rather than full cross-validation, so the reported performance figures carry some uncertainty not reflected in the point estimates given throughout.</p>
+<p><strong>Future work.</strong> A natural next step would be exploring whether performance improves further with more extensive feature engineering, particularly time based trends within the auxiliary tables rather than static aggregates, tracking whether an applicant’s financial position was improving or deteriorating over time, rather than only its average. Investigating the fairness implications of <code>CODE_GENDER</code>’s influence, potentially through a fairness constrained model or by testing performance with it excluded, would also be a valuable extension given the finding in section 7.4. Finally, given the identified ceiling appears to be a data limitation rather than a modelling one, exploring what additional data sources, alternative credit data, employment verification, or other financial indicators, might close that gap would likely be more productive than further hyperparameter tuning on the current feature set.</p>
 <!--- WORD COUNT ANCHOR --->
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>**Prose Word Count:** 4137 words</code></pre>
+<pre><code>**Prose Word Count:** 9827 words</code></pre>
 </div>
 </div>
 </section>

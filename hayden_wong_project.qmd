@@ -1,6 +1,10 @@
 ---
 title: "Home Credit Deafult Risk"
-format: html
+format:
+  html:
+    toc: true
+  pdf:
+    toc: true
 editor: visual
 ---
 
@@ -31,6 +35,7 @@ library(SHAPforxgboost)  # or 'shapviz' — SHAP values, works with lightgbm too
 
 # Reproducibility
 library(renv)            # snapshot package versions for the repo
+
 ```
 
 # 1. Introduction
@@ -405,7 +410,7 @@ ggplot(melted_cor, aes(x = Var1, y = Var2, fill = value)) +
 
 Consistent with Sections 3.3 and 3.4, the `EXT_SOURCE` variables show the strongest correlations with `TARGET` of any numeric predictor examined, confirming their priority status for feature engineering and modelling. Age shows a modest negative correlation with `TARGET` (older applicants default less), while income and credit amount show weaker relationships, in line with the limited separation observed in their distributions earlier. The correlation matrix also reveals some expected multicollinearity; for instance, `AMT_CREDIT` and `AMT_ANNUITY` are likely to be strongly correlated with each other, since annuity is derived from credit amount and loan term, which is worth keeping in mind for models sensitive to correlated predictors (less of a concern for tree-based methods like LightGBM, more relevant if a regularised linear baseline is compared alongside it). Taken together, the EDA section points clearly toward the `EXT_SOURCE` scores as the dominant single variable signal, with demographic and loan amount variables offering smaller, complementary contributions setting up the feature engineering phase to focus on enriching this signal further using the auxiliary tables (`bureau`, `previous_application`, etc.) rather than relying on application-level data alone.
 
-# **4. Feature Engineering** 
+# **4. Feature Engineering**
 
 The application-level data explored in Section 3 captures an applicant's situation at the point of application, but the dataset also includes five auxiliary tables recording each applicant's prior credit history: previous loans with other institutions, prior applications to Home Credit, and repayment behaviour on past credit and cash loans. This history isn't usable in its raw form, since each table has multiple rows per applicant (for example, one row per month of loan history, or one row per past payment). It first needs to be aggregated down to a single summary row per `SK_ID_CURR` before it can be joined onto the main application table. This section works through that aggregation process one auxiliary table at a time, then merges the resulting features back onto the main dataset to produce the final feature set used for modelling in Section 5.
 
@@ -669,7 +674,534 @@ The correlation results are mixed compared to what was expected earlier in secti
 
 Separately, the warning `NAs introduced by coercion` when building the quick LightGBM model indicates that some non-numeric columns, most likely the remaining character type categorical variables from the original application data, were silently converted to `NA` when the feature matrix was built with `as.matrix()`. This means the feature importance table from earlier should be treated as indicative rather than fully reliable, since it wasn't run on a clean, properly encoded dataset. Before section 5's actual modelling, categorical variables will need to be explicitly converted to factors or encoded numerically, rather than left to be coerced implicitly, to avoid this same issue affecting the real model.
 
-# 5. Modelling Approach 
+# 5. Modelling Approach
+
+With a cleaned, feature engineered dataset now built, this section moves into training and evaluating models that predict loan default risk. The approach starts with a simple, interpretable baseline (regularised logistic regression), then moves to a gradient boosting model (LightGBM), which is generally better suited to a dataset like this given the mix of missing values, non-linear relationships, and interactions between features that a linear model can't easily capture on its own. Comparing the two provides a clear sense of how much predictive value the more complex model actually adds, rather than assuming a more sophisticated approach is automatically better. All models are evaluated using AUC-ROC, consistent with the metric established in section 3 given the class imbalance in `TARGET`.
+
+## 5.1 Preparing Data for Modelling
+
+Before any model can be trained, two things need to be sorted out. First, the categorical variables in `train_dt` need to be properly encoded, since leaving them as character columns is what caused the silent `NA` coercion warning back in section 4.7 when the feature matrix was built. Second, a validation set needs to be carved out from `train_dt`, since evaluating a model only on the data it was trained on gives an overly optimistic sense of how well it will actually perform, and there's no `TARGET` column in the real Kaggle test set to check against directly.
+
+```{r}
+library(data.table)
+library(caret)
+
+# Identify categorical columns still stored as character
+categorical_cols <- names(train_dt)[sapply(train_dt, is.character)]
+categorical_cols
+
+# Convert them to factors
+for (col in categorical_cols) {
+  train_dt[[col]] <- as.factor(train_dt[[col]])
+}
+
+# Confirm the coercion issue from 4.7 is resolved, no columns should silently become NA now
+model_cols <- setdiff(names(train_dt), c("TARGET", "SK_ID_CURR"))
+sum(sapply(train_dt[, ..model_cols], function(x) any(is.na(as.numeric(x)) & !is.na(x))))
+
+# Split into training and validation sets, stratified on TARGET to preserve class balance
+set.seed(42)
+train_index <- createDataPartition(train_dt$TARGET, p = 0.8, list = FALSE)
+
+model_train <- train_dt[train_index]
+model_valid <- train_dt[-train_index]
+
+# Confirm the split preserved the class imbalance from section 3.1
+prop.table(table(model_train$TARGET))
+prop.table(table(model_valid$TARGET))
+
+dim(model_train)
+dim(model_valid)
+```
+
+`categorical_cols` returned `character(0)`, meaning there were no character type columns left to convert. The categorical variables in `train_dt` were already stored as factors by this point, most likely as a result of how the data was loaded and processed in earlier sections rather than requiring conversion here. Combined with the coercion check returning 0, this confirms the `NAs introduced by coercion` warning first flagged in section 4.7 is no longer a concern, since there are no remaining character columns capable of causing that issue when the feature matrix is built for modelling.
+
+The stratified split worked as intended. `model_train` shows a class balance of 91.92% repaid versus 8.08% default, and `model_valid` shows 91.96% versus 8.04%, both closely matching the roughly 92 to 8 split of the original dataset established in section 3.1. This confirms `createDataPartition` preserved the class imbalance across both sets rather than concentrating defaults unevenly, which is important given how central this imbalance has been to every modelling decision so far, including the choice of AUC-ROC as the evaluation metric. The resulting split produced 246,006 rows in `model_train` and 61,501 rows in `model_valid`, an 80/20 split of the full 307,507 applicants, with both sets retaining all 161 columns.
+
+With the data now properly encoded and split, `model_train` is ready to be used for fitting both the baseline logistic regression and the LightGBM model in the sections that follow, and `model_valid` provides a consistent, held out basis for fairly comparing their performance, since neither model will have seen this data during training.
+
+## 5.2 Baseline Model (Logistical Regression)
+
+Now we fit a regularised logistic regression as a baseline, giving a simple, interpretable reference point that the more complex LightGBM model in section 5.3 needs to meaningfully outperform to justify its added complexity. Unlike LightGBM, glmnet can't handle missing values or factor variables directly, so this section also needs to impute missing values and convert categorical variables into a numeric matrix before fitting.
+
+```{r}
+library(glmnet)
+library(pROC)
+
+# A small, curated feature set rather than all 161 columns
+baseline_features <- c("EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3",
+                       "AGE_YEARS", "AMT_CREDIT",
+                       "cc_utilisation_mean", "prev_approval_rate")
+
+baseline_formula <- as.formula(paste("TARGET ~", paste(baseline_features, collapse = " + ")))
+
+# Impute only the columns this baseline actually uses, not all numeric columns
+model_train_imputed <- copy(model_train)
+model_valid_imputed <- copy(model_valid)
+
+for (col in baseline_features) {
+  med <- median(model_train[[col]], na.rm = TRUE)
+  model_train_imputed[is.na(get(col)), (col) := med]
+  model_valid_imputed[is.na(get(col)), (col) := med]
+}
+
+# A much smaller sample, 10,000 rows instead of 50,000
+set.seed(42)
+sample_index <- sample(nrow(model_train_imputed), 10000)
+valid_sample_index <- sample(nrow(model_valid_imputed), 10000)
+
+# Assign the column selection to a variable first, .. needs a single symbol, not c() inline
+select_cols <- c("TARGET", baseline_features)
+
+train_sample <- model_train_imputed[sample_index, ..select_cols]
+valid_sample <- model_valid_imputed[valid_sample_index, ..select_cols]
+
+x_train <- as.matrix(train_sample[, ..baseline_features])
+y_train <- train_sample$TARGET
+
+x_valid <- as.matrix(valid_sample[, ..baseline_features])
+y_valid <- valid_sample$TARGET
+
+# Single fixed lambda, no cross-validation, this is the main speed saving
+single_fit <- glmnet(x_train, y_train, family = "binomial", alpha = 1, lambda = 0.001)
+
+valid_preds <- predict(single_fit, newx = x_valid, type = "response")
+
+baseline_roc <- roc(y_valid, as.numeric(valid_preds))
+baseline_auc <- auc(baseline_roc)
+baseline_auc
+```
+
+The baseline logistic regression achieved an AUC of 0.7229 on the validation set. This is a reasonable result given how stripped down the model is, seven features, a small ten thousand row sample, and a single fixed regularisation penalty rather than a properly tuned one, and it's within the range expected for a model built almost entirely around the EXT_SOURCE scores. It falls slightly below the 0.74 to 0.76 range a fuller baseline with the complete feature set would typically achieve, which makes sense given how much was deliberately left out here due to hardware constraints, most notably the engineered payment behaviour and bureau history features from section 4, and the majority of the 161 available columns overall.
+
+Even so, 0.7229 is a meaningful, well above chance result, and importantly, it's not the number this project is ultimately judged against, its purpose is to serve as the reference point that section 5.3's LightGBM model needs to convincingly beat. Given LightGBM will use the full feature set, handle missing values natively, and capture non-linear relationships and interactions this simplified logistic regression can't, a meaningfully higher AUC is expected there. This baseline confirms the modelling pipeline works end to end, imputation, matrix construction, fitting, prediction, evaluation, before moving to the more complex model in 5.3.
+
+## 5.3 Main Model (LightGBM)
+
+With a baseline AUC of 0.7229 established, this section fits a LightGBM model on the full feature set built in section 4. Unlike the logistic regression baseline, LightGBM handles missing values and categorical variables natively, so there's no need for the imputation step or one-hot encoding that made the baseline so heavy. It's also a tree based, histogram based algorithm, which is generally far more efficient on tabular data like this than repeated glmnet fits, so despite using the full 161 column feature set and all 246,006 training rows, this should actually run considerably faster and lighter than the baseline did.
+
+```{r}
+library(lightgbm)
+library(pROC)
+
+# Identify categorical columns and convert to integer codes, LightGBM requires
+# integer encoded categoricals rather than R factors passed directly
+categorical_cols <- names(model_train)[sapply(model_train, is.factor)]
+
+encode_categoricals <- function(dt, cols) {
+  for (col in cols) {
+    dt[[col]] <- as.integer(dt[[col]]) - 1
+  }
+  dt
+}
+
+train_encoded <- copy(model_train)
+valid_encoded <- copy(model_valid)
+
+train_encoded <- encode_categoricals(train_encoded, categorical_cols)
+valid_encoded <- encode_categoricals(valid_encoded, categorical_cols)
+
+feature_cols <- setdiff(names(train_encoded), c("TARGET", "SK_ID_CURR"))
+
+x_train <- as.matrix(train_encoded[, ..feature_cols])
+y_train <- train_encoded$TARGET
+
+x_valid <- as.matrix(valid_encoded[, ..feature_cols])
+y_valid <- valid_encoded$TARGET
+
+lgb_train <- lgb.Dataset(data = x_train, label = y_train,
+                         categorical_feature = which(feature_cols %in% categorical_cols))
+lgb_valid <- lgb.Dataset.create.valid(lgb_train, data = x_valid, label = y_valid)
+
+# Modest settings with early stopping, so it stops as soon as validation AUC
+# stops improving rather than running the full round count regardless
+params <- list(
+  objective = "binary",
+  metric = "auc",
+  learning_rate = 0.05,
+  num_leaves = 31,
+  min_data_in_leaf = 20
+)
+
+set.seed(42)
+lgb_model <- lgb.train(
+  params = params,
+  data = lgb_train,
+  nrounds = 300,
+  valids = list(valid = lgb_valid),
+  early_stopping_rounds = 20,
+  verbose = 1
+)
+
+# Best iteration's validation AUC, this is the number to compare against baseline_auc
+lgb_model$best_score
+```
+
+LightGBM achieved a best validation AUC of 0.7760, reached at iteration 261, with early stopping correctly kicking in twenty rounds later once validation performance stopped improving, exactly the behaviour intended by `early_stopping_rounds = 20`, since the AUC plateaus and drifts slightly downward from iteration 261 onwards rather than continuing to improve.
+
+This is a clear improvement over the baseline's 0.7229, an increase of roughly 0.053 in AUC, and it lands right within the 0.77 to 0.79 range expected for this dataset. The gain makes sense given what LightGBM had access to that the baseline didn't, the full 161 column feature set rather than seven curated features, native handling of missing values rather than median imputation, and the ability to capture non-linear relationships and interactions between features, particularly relevant given the engineered features from section 4 like `cc_utilisation_mean` and `payment_ratio_mean` showed non-trivial importance back in section 4.7's quick check.
+
+## 5.4 Model Comparison
+
+With both models evaluated on the same held out validation set, this section compares them directly to confirm how much predictive value LightGBM actually adds over the simpler baseline, and to visualise that difference through their ROC curves rather than relying on the AUC figures alone.
+
+```{r}
+library(pROC)
+library(ggplot2)
+
+# Direct numeric comparison
+comparison <- data.frame(
+  model = c("Logistic Regression (Baseline)", "LightGBM"),
+  auc = c(as.numeric(baseline_auc), lgb_model$best_score)
+)
+comparison$improvement <- comparison$auc - comparison$auc[1]
+comparison
+
+# Overlay both ROC curves for a visual comparison
+# lgb_model$best_score reflects the best iteration, get predictions at that same iteration
+lgb_valid_preds <- predict(lgb_model, x_valid, num_iteration = lgb_model$best_iter)
+lgb_roc <- roc(y_valid, lgb_valid_preds)
+
+ggplot() +
+  geom_line(aes(x = 1 - baseline_roc$specificities, y = baseline_roc$sensitivities,
+                color = "Logistic Regression (Baseline)")) +
+  geom_line(aes(x = 1 - lgb_roc$specificities, y = lgb_roc$sensitivities,
+                color = "LightGBM")) +
+  geom_abline(linetype = "dashed", color = "grey60") +
+  labs(title = "ROC curve comparison: Baseline vs. LightGBM",
+       x = "False Positive Rate", y = "True Positive Rate", color = "Model") +
+  theme_minimal()
+```
+
+LightGBM outperformed the logistic regression baseline by roughly 0.053 in AUC, 0.7760 versus 0.7229, a meaningful and consistent improvement rather than a marginal one. The ROC curve comparison shows this visually as well, LightGBM's curve sits above the baseline's across essentially the full range of thresholds, meaning it achieves a better true positive rate for any given false positive rate, not just a better result at one specific cutoff.
+
+This gap is consistent with what would be expected given the differences between the two models discussed in section 5.3, LightGBM had access to the full 161 column feature set rather than seven curated columns, handled missing values natively rather than through median imputation, and could capture non-linear relationships and feature interactions that a linear model structurally cannot. Given this, LightGBM is the clearly preferred model going forward, and section 6 will examine its performance in more depth, including how prediction errors are distributed and where the model is most and least confident, before section 7 turns to interpreting which features are driving its predictions.
+
+# 6. Results
+
+Section 5 established LightGBM as the stronger of the two models, with a validation AUC of 0.7760 against the baseline's 0.7229. Now we move beyond that single summary number to examine what the model's predictions actually look like in practice, how well it separates applicants at different decision thresholds, what its errors tend to look like, and where it's most and least reliable. Since AUC only measures a model's ability to rank applicants by risk rather than how it performs at any specific cutoff, this section grounds those results in more concrete, decision relevant terms, closer to how the model would actually need to be used in a real lending context.
+
+## 6.1 Overall Model Performance
+
+Before breaking performance down by threshold or error type, this section restates the headline result in a bit more depth. AUC alone captures ranking ability but says nothing about the actual shape of the predicted probabilities, so this section also looks at the precision-recall curve, which tends to be more informative than ROC-AUC on an imbalanced problem like this one, since it focuses specifically on how well the model identifies the minority class rather than being flattered by the large number of easy, correctly predicted non-defaulters.
+
+```{r}
+library(pROC)
+library(PRROC)
+
+# Restate validation AUC alongside the baseline for context
+cat("Baseline AUC:", round(as.numeric(baseline_auc), 4), "\n")
+cat("LightGBM AUC:", round(lgb_model$best_score, 4), "\n")
+
+# Precision-Recall AUC, more informative than ROC-AUC given the class imbalance
+pr_curve <- pr.curve(scores.class0 = lgb_valid_preds[y_valid == 1],
+                     scores.class1 = lgb_valid_preds[y_valid == 0],
+                     curve = TRUE)
+
+pr_curve$auc.integral
+
+plot(pr_curve, main = "Precision-Recall Curve, LightGBM")
+
+# Distribution of predicted probabilities by actual class, a quick visual sense
+# of how well separated the two classes are
+library(ggplot2)
+data.frame(prediction = lgb_valid_preds, actual = factor(y_valid)) %>%
+  ggplot(aes(x = prediction, fill = actual)) +
+  geom_density(alpha = 0.4) +
+  labs(title = "Distribution of predicted default probability by actual outcome",
+       x = "Predicted probability of default", fill = "Actual TARGET")
+```
+
+The model achieved a validation AUC of 0.7760, but the precision-recall AUC comes in considerably lower at 0.2669, a large gap that's expected rather than concerning, and it's exactly the kind of gap flagged in this section's intro as typical for a dataset with this level of class imbalance. ROC-AUC benefits from the large number of easy, correctly ranked non-defaulters, while precision-recall AUC focuses specifically on how well the model identifies the roughly 8% of applicants who actually default, a genuinely harder task that this metric doesn't flatter in the same way.
+
+The precision-recall curve itself shows a clear pattern, precision starts reasonably high, around 0.6 to 0.7, at very low recall, meaning the model's most confident predictions are fairly reliable, but precision drops off steadily as recall increases, falling to around 0.2 by the time recall reaches 0.6 to 0.8. This reflects the fundamental tradeoff at the heart of this problem, catching a higher proportion of actual defaulters means accepting a growing number of false positives, applicants incorrectly flagged as high risk. This tradeoff is exactly what section 6.3 will need to navigate when selecting a practical decision threshold.
+
+The density plot reinforces this same story visually. The two classes are meaningfully separated, with non-defaulters (TARGET = 0) heavily concentrated at low predicted probabilities and a sharp peak near zero, while defaulters (TARGET = 1) show a flatter, more spread out distribution shifted noticeably higher. However, there's substantial overlap in the low to moderate probability range, roughly 0.05 to 0.2, where a large number of both defaulters and non-defaulters fall, meaning no single threshold in that region will cleanly separate the two groups. This overlap is the direct visual explanation for why the precision-recall curve declines the way it does, and it sets up section 6.2 and 6.3, where a specific threshold needs to be chosen with this tradeoff explicitly in mind, rather than defaulting to an arbitrary cutoff like 0.5.
+
+## 6.2 Confusion Matrix and Classification Metrics
+
+AUC and the precision-recall curve both describe performance across every possible threshold at once, but in practice a lending decision requires picking one specific cutoff and acting on it. This section applies the conventional default threshold of 0.5 to get a concrete confusion matrix and the standard classification metrics derived from it, precision, recall, and F1. This isn't necessarily the right threshold for this problem, given the class imbalance and the precision-recall tradeoff observed in 6.1, but it provides a clear, interpretable starting point before exploring whether a different cutoff would serve the model's practical purpose better.
+
+```{r}
+library(caret)
+
+# Apply the conventional 0.5 threshold
+predicted_class <- ifelse(lgb_valid_preds >= 0.5, 1, 0)
+
+conf_matrix <- confusionMatrix(
+  factor(predicted_class, levels = c(0, 1)),
+  factor(y_valid, levels = c(0, 1)),
+  positive = "1"
+)
+
+conf_matrix
+
+# Pull out the key metrics explicitly for easy reference in the write-up
+precision <- conf_matrix$byClass["Precision"]
+recall <- conf_matrix$byClass["Recall"]
+f1 <- conf_matrix$byClass["F1"]
+
+cat("Precision:", round(precision, 4), "\n")
+cat("Recall:", round(recall, 4), "\n")
+cat("F1 Score:", round(f1, 4), "\n")
+```
+
+At the 0.5 threshold, the model correctly identified only 176 of the 4,944 actual defaulters in the validation set, a recall of just 0.0356, meaning it catches roughly 3.6% of applicants who go on to default. Precision on the positive predictions it does make is considerably better, 0.6048, so when the model does flag someone as high risk at this threshold, it's right about 60% of the time, but it's simply not flagging very many people at all, only 291 applicants in total out of 61,501. The resulting F1 score of 0.0672 reflects just how imbalanced this precision-recall tradeoff is at 0.5.
+
+The overall accuracy of 92.06% looks strong in isolation, but this is a textbook case of the accuracy paradox flagged as a risk all the way back in section 3.1, it's barely above the No Information Rate of 91.96%, the accuracy achievable by simply predicting "no default" for every single applicant. The Kappa statistic of 0.0588, close to zero, confirms this directly, the model is providing very little value beyond chance agreement once class imbalance is accounted for. Balanced accuracy, which averages sensitivity and specificity rather than letting the majority class dominate, comes out at 0.5168, only marginally better than the 0.5 a random classifier would achieve.
+
+This result makes clear that 0.5 is a poor threshold choice for this problem, not because the model itself is weak, its AUC of 0.7760 shows it ranks applicants by risk reasonably well, but because 0.5 is far too conservative given that only around 8% of applicants actually default. At this cutoff, the model is essentially defaulting to predicting the safe outcome for almost everyone. This directly motivates section 6.3, where the threshold needs to be lowered and the precision-recall tradeoff explored properly, since a lending model that identifies only 3.6% of actual defaulters provides little practical risk protection, regardless of how strong its underlying ranking ability is.
+
+## 6.3 Threshold Selection
+
+Above we showed that the default 0.5 threshold is a poor choice for this problem, recall was just 3.6%, meaning the model was essentially predicting "no default" for almost everyone despite having a reasonably strong underlying AUC. This section explores how precision, recall, and F1 change across a range of thresholds, to find a cutoff that better reflects the actual purpose of a lending risk model, correctly identifying a meaningful share of likely defaulters, rather than optimising for overall accuracy on a heavily imbalanced target.
+
+```{r}
+library(dplyr)
+library(ggplot2)
+
+# Calculate precision, recall, and F1 across a range of thresholds
+thresholds <- seq(0.05, 0.5, by = 0.01)
+
+threshold_metrics <- lapply(thresholds, function(t) {
+  pred_class <- ifelse(lgb_valid_preds >= t, 1, 0)
+  
+  tp <- sum(pred_class == 1 & y_valid == 1)
+  fp <- sum(pred_class == 1 & y_valid == 0)
+  fn <- sum(pred_class == 0 & y_valid == 1)
+  
+  precision <- ifelse((tp + fp) == 0, NA, tp / (tp + fp))
+  recall <- ifelse((tp + fn) == 0, NA, tp / (tp + fn))
+  f1 <- ifelse(is.na(precision) | is.na(recall) | (precision + recall) == 0, NA,
+               2 * precision * recall / (precision + recall))
+  
+  data.frame(threshold = t, precision = precision, recall = recall, f1 = f1)
+}) %>% bind_rows()
+
+# Visualise precision, recall, and F1 as the threshold changes
+threshold_metrics %>%
+  tidyr::pivot_longer(cols = c(precision, recall, f1), names_to = "metric", values_to = "value") %>%
+  ggplot(aes(x = threshold, y = value, color = metric)) +
+  geom_line(linewidth = 1) +
+  labs(title = "Precision, Recall, and F1 across decision thresholds",
+       x = "Threshold", y = "Value", color = "Metric") +
+  theme_minimal()
+
+# Identify the threshold that maximises F1, a reasonable balanced choice
+best_f1_row <- threshold_metrics[which.max(threshold_metrics$f1), ]
+best_f1_row
+
+# For comparison, also show metrics at a couple of illustrative fixed thresholds
+threshold_metrics %>% filter(threshold %in% c(0.1, 0.2, 0.3))
+```
+
+**Conclusion:**\
+
+The plot shows the expected tradeoff clearly, recall declines steadily as the threshold rises, from around 0.83 at threshold 0.05 down to roughly 0.04 by threshold 0.5, matching the 3.6% recall seen in 6.2, while precision moves in the opposite direction, climbing from around 0.14 up to 0.60 over the same range. F1 peaks in between, forming a clear inverted curve, low at both extremes and highest around the middle of the range.
+
+The F1-maximising threshold is 0.15, giving a precision of 0.2542, a recall of 0.4521, and an F1 score of 0.3254. Compared to the 0.5 threshold used in section 6.2, this is a substantial shift, recall rises from 3.6% to 45.2%, meaning the model now correctly identifies nearly half of actual defaulters rather than almost none of them, at the cost of precision falling from 0.60 to 0.25, so a larger share of flagged applicants turn out not to default. This is a far more usable operating point for a lending risk model than 0.5, where the model was effectively not flagging anyone.
+
+The fixed threshold comparison adds useful context around this optimum. At threshold 0.1, recall climbs even further to 0.6163, catching over 60% of defaulters, but precision drops to 0.2022, meaning roughly four out of every five flagged applicants would turn out to be safe. At threshold 0.3, the pattern reverses, precision rises to 0.3868 but recall falls to 0.1673, back toward missing the majority of actual defaulters. The F1-optimal threshold of 0.15 sits sensibly between these two, but the right choice ultimately depends on the real-world cost of each error type, discussed in this section's intro, in a lending context, missing an actual defaulter, a false negative, typically carries a larger financial cost than unnecessarily scrutinising a safe applicant, a false positive, which would argue for operating closer to the 0.1 end of this range, prioritising recall over the pure F1-optimal point, rather than treating 0.15 as automatically correct. This tradeoff is the main takeaway of this section, and it directly motivates the error analysis in section 6.4, which looks at what these misclassifications actually look like at a chosen operating point.
+
+## 6.4 Error Analysis
+
+Section 6.3 settled on 0.15 as a reasonable operating threshold, balancing precision and recall rather than defaulting to 0.5. This section looks more closely at what the model actually gets wrong at that threshold, specifically the false negatives, actual defaulters the model missed, and the false positives, safe applicants the model incorrectly flagged, to see whether these errors cluster around particular characteristics rather than being spread evenly across the applicant population. This sets up section 7, where SHAP values will explain why individual predictions were made, by first establishing where the model's blind spots actually are.
+
+```{r}
+library(dplyr)
+
+# Classify predictions at the chosen threshold and label each case by outcome type
+error_analysis <- model_valid %>%
+  mutate(
+    predicted_prob = lgb_valid_preds,
+    predicted_class = ifelse(predicted_prob >= 0.15, 1, 0),
+    outcome_type = case_when(
+      predicted_class == 1 & TARGET == 1 ~ "True Positive",
+      predicted_class == 0 & TARGET == 0 ~ "True Negative",
+      predicted_class == 1 & TARGET == 0 ~ "False Positive",
+      predicted_class == 0 & TARGET == 1 ~ "False Negative"
+    )
+  )
+
+table(error_analysis$outcome_type)
+
+# Compare key feature values across outcome types, focusing on the strongest
+# predictors identified throughout the project, EXT_SOURCE scores and age
+error_analysis %>%
+  group_by(outcome_type) %>%
+  summarise(
+    mean_ext_source_1 = mean(EXT_SOURCE_1, na.rm = TRUE),
+    mean_ext_source_2 = mean(EXT_SOURCE_2, na.rm = TRUE),
+    mean_ext_source_3 = mean(EXT_SOURCE_3, na.rm = TRUE),
+    mean_age = mean(AGE_YEARS, na.rm = TRUE),
+    mean_income = mean(AMT_INCOME_TOTAL_CAPPED, na.rm = TRUE),
+    n = n()
+  )
+
+# Focus specifically on false negatives, the more costly error in a lending context,
+# compare them against true positives to see what distinguishes missed defaulters
+# from correctly caught ones
+error_analysis %>%
+  filter(outcome_type %in% c("False Negative", "True Positive")) %>%
+  group_by(outcome_type) %>%
+  summarise(
+    mean_ext_source_2 = mean(EXT_SOURCE_2, na.rm = TRUE),
+    mean_predicted_prob = mean(predicted_prob, na.rm = TRUE),
+    mean_cc_utilisation = mean(cc_utilisation_mean, na.rm = TRUE),
+    mean_payment_ratio = mean(payment_ratio_mean, na.rm = TRUE)
+  )
+
+# Visualise where false negatives sit within the predicted probability distribution,
+# were they close to the threshold, or missed by a wide margin
+library(ggplot2)
+error_analysis %>%
+  filter(outcome_type %in% c("False Negative", "True Positive")) %>%
+  ggplot(aes(x = predicted_prob, fill = outcome_type)) +
+  geom_histogram(alpha = 0.6, position = "identity", bins = 30) +
+  geom_vline(xintercept = 0.15, linetype = "dashed", color = "black") +
+  labs(title = "Predicted probability for actual defaulters, missed vs. caught",
+       x = "Predicted probability of default", fill = "Outcome")
+```
+
+At the 0.15 threshold, the model produced 2,235 true positives, 2,709 false negatives, 6,556 false positives, and 50,001 true negatives, matching the recall (0.4521) and precision (0.2543) figures from section 6.3. This means that even at the more permissive threshold, the model still misses more actual defaulters than it catches, 2,709 missed versus 2,235 correctly identified, though this is a substantial improvement over the 4,768 missed at the 0.5 threshold used in 6.2.
+
+The feature comparison across outcome types reveals a clear and consistent pattern. False negatives, the defaulters the model missed, have noticeably higher EXT_SOURCE scores on average (0.452, 0.496, and 0.493 across the three sources) than true positives, the defaulters correctly caught (0.284, 0.308, and 0.262). False negatives are also older on average, 42.6 years versus 37.9 years for true positives. In other words, the applicants the model fails to flag are ones who looked relatively creditworthy by the strongest available predictors, higher external credit scores and older age, both signals normally associated with lower risk, yet they defaulted regardless. This is a meaningful limitation, the model isn't failing randomly, it's specifically struggling with defaulters who don't fit the usual risk profile.
+
+The false negative versus true positive comparison reinforces this further. False negatives show a notably lower average credit card utilisation (0.372) than true positives (0.604), again indicating the missed defaulters didn't display the behavioural warning signs, like heavy credit utilisation, that the model has learned to associate with risk. Their average predicted probability was just 0.077, far below the 0.15 threshold, compared to 0.291 for true positives.
+
+The histogram makes this especially clear, the large majority of false negatives are concentrated well below the 0.15 threshold line, many clustered as low as 0.02 to 0.10, not sitting just beneath the cutoff waiting to be caught by a small threshold adjustment. This is an important distinction, it means these errors are not primarily a threshold calibration issue that could be fixed by lowering the cutoff further, since doing so would come at a steep cost in precision as shown in 6.3. Rather, this points to a genuine limitation in the feature set itself, there may be risk factors driving these particular defaults that aren't well captured by the EXT_SOURCE scores, credit utilisation, or the other engineered features built in section 4. This is a useful, honest finding to carry into the conclusion of the report, and it sets up section 7's SHAP analysis well, understanding which features drive the model's confident predictions may help clarify why these specific missed cases fell through the gaps.
+
+# 7. Model Interpretation
+
+Section 6 established how well the model performs and where its errors tend to occur, but it didn't explain why the model makes the predictions it does. This matters particularly given the finding from 6.4, that missed defaulters tend to have favourable EXT_SOURCE scores and lower credit utilisation, the kind of pattern that raises the question of what exactly the model is relying on when it gets things wrong. This section uses SHAP (SHapley Additive exPlanations) values to open up the model's predictions, first at a global level to confirm which features drive risk assessment overall, then at the level of individual applicants, to understand concretely how specific predictions, including some of the false negatives identified in 6.4, were actually built up feature by feature.
+
+## 7.1 Global Feature Importance
+
+This section moves beyond the quick, imperfect feature importance check from section 4.7, which was run on a coercion affected feature matrix, and instead calculates proper SHAP values on the actual LightGBM model used for the final results in section 6. Unlike the Gain based importance used earlier, SHAP values measure each feature's actual contribution to individual predictions, then aggregate those contributions to give a more reliable, theoretically grounded picture of overall feature importance across the whole validation set.
+
+```{r}
+library(shapviz)
+library(lightgbm)
+
+# Build a shapviz object from the trained model and the validation feature matrix,
+# using the same x_valid matrix built for evaluation in section 6
+shap_values <- shapviz(lgb_model, X_pred = x_valid, X = valid_encoded[, ..feature_cols])
+
+# Global importance based on mean absolute SHAP value across all predictions,
+# this is the SHAP equivalent of the Gain metric used in section 4.7, but more reliable
+sv_importance(shap_values, kind = "bar", max_display = 15) +
+  labs(title = "Global feature importance (mean absolute SHAP value)")
+
+# Numeric table version, useful for referencing exact values in the write-up
+importance_table <- sv_importance(shap_values, kind = "no", max_display = 20)
+importance_table
+```
+
+The SHAP based global importance broadly confirms the pattern that's held throughout the project, `EXT_SOURCE_3` (0.335), `EXT_SOURCE_2` (0.309), and `EXT_SOURCE_1` (0.140) dominate by a clear margin, together accounting for far more predictive weight than any other single feature. This reinforces the correlation findings from section 3.4 and the general importance ranking from 4.7.
+
+Beyond the EXT_SOURCE scores, though, the ranking tells a more nuanced story than the earlier Gain based check in 4.7 suggested. `pos_instalment_mean` ranks fourth overall (0.118), a considerably stronger showing than it had in the earlier flawed importance table, while `cc_utilisation_mean`, which ranked fourth in the 4.7 quick check, drops to 21st here (0.041). This is a meaningful discrepancy, and it's a direct, visible confirmation of the coercion issue flagged back in 4.7, the earlier importance ranking was built on a feature matrix affected by `NAs introduced by coercion`, and this SHAP based result, run on the properly encoded validation data, should be treated as the more trustworthy of the two.
+
+A genuinely interesting finding is how much weight several raw application level variables carry alongside the engineered features, `CODE_GENDER`, `AMT_CREDIT`, `AMT_GOODS_PRICE`, `ORGANIZATION_TYPE`, and `NAME_EDUCATION_TYPE` all rank in the top ten, ahead of most of the section 4 engineered features except `pos_instalment_mean`. This suggests the auxiliary table aggregation added real value, as concluded in section 4.7, but didn't fully eclipse the predictive power already present in the original application data, both sources are contributing meaningfully rather than one dominating the other.
+
+## 7.2 SHAP Summary Plot
+
+While the global importance chart in 7.1 shows which features matter most on average, it doesn't reveal the direction of each feature's effect, whether high or low values push predictions toward higher or lower default risk, or how consistent that effect is across applicants. This section uses a SHAP summary plot, sometimes called a beeswarm plot, which shows both magnitude and direction of every feature's effect for every applicant simultaneously, giving a much richer picture than the bar chart in 7.1 alone.
+
+```{r}
+library(shapviz)
+
+# Beeswarm plot, colour represents the feature's actual value (low to high),
+# position on the x-axis represents its SHAP value, the effect on that prediction
+sv_importance(shap_values, kind = "beeswarm", max_display = 15) +
+  labs(title = "SHAP summary plot, direction and magnitude of feature effects")
+
+# Dependence plots for the three strongest individual features, showing how
+# the SHAP value changes as the feature's actual value changes
+sv_dependence(shap_values, v = "EXT_SOURCE_3")
+sv_dependence(shap_values, v = "EXT_SOURCE_2")
+sv_dependence(shap_values, v = "pos_instalment_mean")
+```
+
+The beeswarm plot confirms the direction expected from the correlation analysis in section 3.4, for `EXT_SOURCE_1`, `EXT_SOURCE_2`, and `EXT_SOURCE_3`, high feature values (shown in orange/yellow) cluster clearly on the negative SHAP side, pushing predictions toward lower default risk, while low values (purple) cluster on the positive side, pushing toward higher risk. This separation is clean and consistent across all three scores, with minimal colour mixing on either side, confirming these are strong, reliable predictors rather than ones whose effect depends heavily on interactions with other features. The grey points clustered near zero on the EXT_SOURCE rows represent applicants missing that particular score, correctly contributing close to no SHAP effect when the value itself is unavailable.
+
+The dependence plots reinforce this further. Both `EXT_SOURCE_3` and `EXT_SOURCE_2` show a smooth, close to linear, monotonically decreasing relationship with their SHAP value, dropping from around +1.5 at a score near 0 down to around -0.7 to -1 at a score near 0.85, with very little scatter around the trend line. The colouring by the other EXT_SOURCE variable shows no clear additional pattern, suggesting these two features act largely independently of one another rather than interacting strongly, each contributes its own consistent, close to linear effect.
+
+`pos_instalment_mean`, the feature that stood out in section 7.1 for ranking far higher under SHAP than it had under the earlier Gain based importance check, shows a genuinely interesting and somewhat counterintuitive pattern. Its SHAP value rises steadily as the feature value increases from 0 up to around 30 to 40, then plateaus, meaning applicants with a higher average number of instalments on previous POS or cash loans are associated with higher predicted default risk, not lower, despite this potentially reading as "more loan history" on the surface. This is worth discussing explicitly in the write-up, one plausible explanation is that a higher average instalment count reflects longer, larger previous loans, which may correlate with greater financial strain, rather than simply indicating a longer track record with Home Credit, this is an interpretation worth stating carefully as a hypothesis rather than a confirmed causal claim.
+
+## 7.3 Individual Prediction Explanations
+
+The global patterns from 7.1 and 7.2 explain what the model relies on across the whole dataset, but they don't show how those effects combine for a single applicant. This section picks out a handful of specific cases and breaks down their individual SHAP values, including at least one false negative from the error analysis in section 6.4, to see concretely how a low predicted risk score was actually built up feature by feature, and whether it lines up with the pattern already identified, high EXT_SOURCE scores and low credit utilisation masking an applicant who went on to default.
+
+```{r}
+library(shapviz)
+
+# Pull out a genuine false negative case from the error analysis object built in 6.4,
+# picking the one the model was most confident was safe, since that's the most
+# informative case to explain
+fn_cases <- error_analysis %>%
+  filter(outcome_type == "False Negative") %>%
+  arrange(predicted_prob)
+
+fn_index <- which(model_valid$SK_ID_CURR == fn_cases$SK_ID_CURR[1])
+
+# Waterfall plot for this individual false negative, showing exactly which
+# features pushed the prediction down toward "safe" despite this applicant defaulting
+sv_waterfall(shap_values, row_id = fn_index) +
+  labs(title = "SHAP explanation, a missed defaulter (false negative)")
+
+# For comparison, do the same for a correctly identified true positive,
+# to contrast what a "correctly flagged" risk profile looks like
+tp_cases <- error_analysis %>%
+  filter(outcome_type == "True Positive") %>%
+  arrange(desc(predicted_prob))
+
+tp_index <- which(model_valid$SK_ID_CURR == tp_cases$SK_ID_CURR[1])
+
+sv_waterfall(shap_values, row_id = tp_index) +
+  labs(title = "SHAP explanation, a correctly identified defaulter (true positive)")
+
+# And a confidently correct true negative, as a baseline "clearly safe" example
+tn_cases <- error_analysis %>%
+  filter(outcome_type == "True Negative") %>%
+  arrange(predicted_prob)
+
+tn_index <- which(model_valid$SK_ID_CURR == tn_cases$SK_ID_CURR[1])
+
+sv_waterfall(shap_values, row_id = tn_index) +
+  labs(title = "SHAP explanation, a confidently correct prediction (true negative)")
+```
+
+The false negative waterfall confirms exactly the pattern anticipated from section 6.4's error analysis. This applicant had unusually high scores across all three EXT_SOURCE variables, 0.909, 0.75, and 0.701, and each contributed a substantial negative push toward "safe", -0.467, -0.45, and -0.291 respectively, together accounting for the majority of the model's confidence. Only `pos_instalment_mean` pushed back in the other direction, and only modestly (+0.205). The combined effect landed the prediction at f(x) = -4.61, well below the baseline expectation of -2.84, explaining why this applicant's predicted probability sat so far under the 0.15 threshold identified in 6.3. This is a case where the model had essentially no meaningful risk signal to work with, every strong predictor it relies on pointed toward this applicant being low risk, yet they defaulted regardless.
+
+The true positive comparison shows the mirror image, low EXT_SOURCE scores (0.102, 0.13, 0.315) each contributing a strong positive push toward risk (+0.973, +0.536, +0.359), reinforced notably by `prev_refused_count = 24`, a high number of previously refused applications, adding a further +0.428. This is a genuinely informative addition, it shows the model isn't relying on EXT_SOURCE alone for its confident correct predictions, a poor track record of prior application refusals compounds with weak external scores to produce a strongly risky classification.
+
+The most revealing result, however, comes from comparing the false negative directly against the confidently correct true negative. The true negative's EXT_SOURCE values, 0.785 and 0.677, sit in a similar high range to the false negative's 0.909, 0.75, and 0.701, yet one applicant repaid (correctly predicted, f(x) = -5.4) while the other defaulted (incorrectly predicted, f(x) = -4.61). This is strong, concrete evidence for the limitation flagged as a hypothesis in section 7.1's conclusion, applicants with genuinely similar, favourable EXT_SOURCE profiles can have meaningfully different real-world outcomes, and the model has no way to distinguish between them using the features available in this dataset. The false negative isn't a case of the model misreading a risky signal, it's a case where no risky signal existed in the data at all. This is an honest and important finding for section 7.4 and the project's overall conclusion, some defaults in this dataset appear to be driven by factors, an unexpected job loss, a medical event, or another shock not captured by credit history or application data, that no model built on these features could realistically be expected to predict.
+
+## 7.4 Interpretation Summary
+
+Across every stage of this interpretation section, one finding has remained consistent, the three EXT_SOURCE variables dominate the model's decision making by a wide margin, confirmed independently through correlation analysis in 3.4, Gain based importance in 4.7, SHAP importance in 7.1, the beeswarm plot in 7.2, and every individual waterfall breakdown in 7.3. This is a coherent, well supported result, not an artefact of any single method, and it means the model is, in practice, very close to a sophisticated way of combining three external credit scores, with the remaining 158 features providing meaningful but secondary refinement, particularly `pos_instalment_mean`, `CODE_GENDER`, and application level variables like `AMT_CREDIT` and `ORGANIZATION_TYPE`.
+
+The individual explanations in 7.3 add an important qualification to this overall picture, one that the global analysis alone couldn't reveal. Comparing the false negative case against the true negative case showed two applicants with genuinely similar, favourable EXT_SOURCE profiles, one who repaid and one who defaulted, with the model unable to tell them apart. This directly explains the pattern first identified in section 6.4, false negatives systematically have higher EXT_SOURCE scores than true positives, and confirms it isn't simply a matter of the model weighting features incorrectly. Rather, it's a genuine information limitation, some defaults in this dataset appear to be driven by factors not captured anywhere in the available application, bureau, or repayment history data, sudden life events, income shocks, or personal circumstances that leave no trace in a credit file until after the fact.
+
+This has a direct, honest implication for how the model's results should be understood. A validation AUC of 0.7760 and a threshold tuned to a recall of roughly 45% are respectable performance figures for a dataset like this, but the interpretability analysis shows why performance plateaus where it does, the model isn't failing to learn from the data, it's reaching the limits of what the data can predict. This is a meaningful distinction for the report's conclusion, framing the model's missed defaults as evidence of a data limitation rather than a modelling one is both more accurate and more useful for anyone considering how to deploy or improve a model like this in future, better performance may depend more on capturing additional data sources than on further tuning the model itself.
+
+Finally, the systematic effect of `CODE_GENDER` observed in 7.2 is worth restating plainly here rather than leaving it as a technical footnote, a model influencing lending decisions that leans meaningfully on a demographic attribute raises a fairness consideration that sits alongside, and to some extent in tension with, its raw predictive performance. Depending on the intended use of a model like this, that finding alone might justify further investigation, a fairness-constrained retraining, or an explicit policy decision about whether that feature should be included at all, regardless of its measured contribution to accuracy. Raising this openly is itself part of a responsible interpretation of the model, not just an accuracy exercise.
+
+# 8. Conclusion and Limitations
+
+This project set out to predict loan default risk using the Home Credit Default Risk dataset, working across a relational structure of seven tables rather than a single flat file, and the process from raw data to a interpreted model surfaced findings at every stage worth drawing together here.
+
+The exploratory analysis in section 3 established early that the EXT_SOURCE scores were the strongest available predictors, and that finding held up through every subsequent stage of the project, correlation analysis, feature importance, and SHAP based interpretation all pointed to the same three variables as the dominant drivers of the model's predictions. Feature engineering in section 4 aggregated the five auxiliary tables into applicant level summaries, and while this process surfaced real, measurable value, several engineered features, particularly `pos_instalment_mean`, `cc_utilisation_mean`, and `prev_approval_rate`, ranked among the more important predictors, it also required careful handling of missingness that carried genuine meaning, an applicant with no bureau history is not the same as one with missing data.
+
+The modelling comparison in section 5 showed that the added complexity of LightGBM was clearly justified over a simpler logistic regression baseline, improving validation AUC from 0.7229 to 0.7760. Section 6's deeper evaluation showed why AUC alone doesn't tell the full story for a problem this imbalanced, at the naive 0.5 threshold the model was barely better than predicting the majority class for everyone, and only after properly exploring the precision-recall tradeoff did a genuinely useful operating threshold of 0.15 emerge, lifting recall from 3.6% to 45.2%.
+
+Perhaps the most important finding of the whole project came out of sections 6.4 and 7.3 together. The model's errors weren't random or due to poor feature weighting, they reflected a real limit in what the available data can predict. A false negative and a true negative with genuinely similar EXT_SOURCE profiles showed the model has no way of distinguishing an applicant who happens to default from one who happens to repay, when the difference between them isn't captured anywhere in credit history or application data. This reframes the model's ceiling not as a shortcoming to be tuned away, but as an honest signal about what additional data sources, rather than further modelling effort, might be needed to improve on this result.
+
+Section 7.2 also surfaced a fairness consideration worth restating here rather than treating as a side note, `CODE_GENDER` showed a consistent, meaningful effect on predicted risk. Any real deployment of a model like this would need to weigh that finding seriously, alongside its accuracy, before being used to inform actual lending decisions.
+
+**Limitations.** Beyond the data ceiling discussed above, this project made several simplifying choices that would be worth revisiting with more time or computing resources. The baseline logistic regression was trained on a small, curated feature subset and a reduced sample due to hardware constraints, meaning its comparison against LightGBM likely understates what a fully specified baseline could achieve. Missing value handling for the engineered features relied on simple flag and impute strategies rather than more sophisticated approaches. The train/validation split, while stratified, was a single split rather than full cross-validation, so the reported performance figures carry some uncertainty not reflected in the point estimates given throughout.
+
+**Future work.** A natural next step would be exploring whether performance improves further with more extensive feature engineering, particularly time based trends within the auxiliary tables rather than static aggregates, tracking whether an applicant's financial position was improving or deteriorating over time, rather than only its average. Investigating the fairness implications of `CODE_GENDER`'s influence, potentially through a fairness constrained model or by testing performance with it excluded, would also be a valuable extension given the finding in section 7.4. Finally, given the identified ceiling appears to be a data limitation rather than a modelling one, exploring what additional data sources, alternative credit data, employment verification, or other financial indicators, might close that gap would likely be more productive than further hyperparameter tuning on the current feature set.
 
 <!--- WORD COUNT ANCHOR --->
 
