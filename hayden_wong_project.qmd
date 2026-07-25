@@ -1,12 +1,18 @@
 ---
-title: "Home Credit Deafult Risk"
+title: "Home Credit Default Risk"
+author: "Hayden Wong"
+date: today
 format:
   html:
     toc: true
+    embed-resources: true
+    code-fold: true
   pdf:
     toc: true
 editor: visual
 ---
+
+Load the packages we need for the project:
 
 ```{r}
 # Data wrangling — fast joins/aggregation matter a lot here
@@ -45,6 +51,8 @@ Millions of people get turned down for loans not because they're bad credit risk
 This project works with the Home Credit Default Risk dataset from Kaggle, which is really seven tables glued together: an applicant's current loan application, plus their history with Home Credit and other lenders: previous applications, credit bureau records, and monthly repayment/balance data going back over time. The core task is predicting whether an applicant will default (`TARGET` in the data), but the more interesting part is getting there: most of the signal isn't sitting in the main table, it's buried in that history and has to be pulled out and aggregated properly first.
 
 The goal here isn't just to get a good AUC score (though that's the competition metric, and worth chasing given how imbalanced the classes are). It's to build something that could plausibly explain why it's flagging someone as risky, which matters a lot more in lending than in most classification problems, since a model nobody can interpret isn't one anyone would actually use to decide who gets a loan.
+
+Here we load the raw CSV files making up the Home Credit Default Risk dataset, the main application tables and the five auxiliary tables covering prior credit bureau history, previous applications, and repayment behaviour, using `fread()` for its speed advantage on files of this size, with the main train and test tables converted to data frames for compatibility with the cleaning steps that follow:
 
 ```{r}
 train <- data.table::fread("data/application_train.csv")
@@ -410,7 +418,7 @@ ggplot(melted_cor, aes(x = Var1, y = Var2, fill = value)) +
 
 Consistent with Sections 3.3 and 3.4, the `EXT_SOURCE` variables show the strongest correlations with `TARGET` of any numeric predictor examined, confirming their priority status for feature engineering and modelling. Age shows a modest negative correlation with `TARGET` (older applicants default less), while income and credit amount show weaker relationships, in line with the limited separation observed in their distributions earlier. The correlation matrix also reveals some expected multicollinearity; for instance, `AMT_CREDIT` and `AMT_ANNUITY` are likely to be strongly correlated with each other, since annuity is derived from credit amount and loan term, which is worth keeping in mind for models sensitive to correlated predictors (less of a concern for tree-based methods like LightGBM, more relevant if a regularised linear baseline is compared alongside it). Taken together, the EDA section points clearly toward the `EXT_SOURCE` scores as the dominant single variable signal, with demographic and loan amount variables offering smaller, complementary contributions setting up the feature engineering phase to focus on enriching this signal further using the auxiliary tables (`bureau`, `previous_application`, etc.) rather than relying on application-level data alone.
 
-# **4. Feature Engineering**
+# 4. Feature Engineering 
 
 The application-level data explored in Section 3 captures an applicant's situation at the point of application, but the dataset also includes five auxiliary tables recording each applicant's prior credit history: previous loans with other institutions, prior applications to Home Credit, and repayment behaviour on past credit and cash loans. This history isn't usable in its raw form, since each table has multiple rows per applicant (for example, one row per month of loan history, or one row per past payment). It first needs to be aggregated down to a single summary row per `SK_ID_CURR` before it can be joined onto the main application table. This section works through that aggregation process one auxiliary table at a time, then merges the resulting features back onto the main dataset to produce the final feature set used for modelling in Section 5.
 
